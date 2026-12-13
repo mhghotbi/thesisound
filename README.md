@@ -2,6 +2,45 @@
 
 [![CI](https://github.com/mhghotbi/thesisound/actions/workflows/ci.yml/badge.svg)](https://github.com/mhghotbi/thesisound/actions/workflows/ci.yml)
 
+**Thesisound is an evidence-grounded Persian educational podcast generator.** You give it a topic and sources; it writes a Persian script in which each content turn cites claims and evidence from those sources, then turns the script into audio. The interface and the rest of this README are in Persian.
+
+## Pipeline
+
+1. **Brief:** topic, audience, length and mode, confirmed by the user.
+2. **Sources:** uploaded PDF, EPUB, DOCX, TXT or Markdown files, or web pages found with Gemini Search.
+3. **Parsing:** a parse-quality gate, then the user confirms the corpus.
+4. **Evidence:** documents are split into semantic blocks; evidence excerpts and claims are extracted.
+5. **Coverage gate:** generation stops if the sources cannot support the requested length.
+6. **Plan:** the user reviews and approves an episode plan.
+7. **Script:** a Persian script, with deterministic checks and a separate verification step.
+8. **Audio:** Gemini TTS, then ASR transcribes the audio and compares it with the script; failed segments are regenerated.
+9. **Assembly:** FFmpeg normalizes and joins the segments.
+
+## How quality is checked
+
+- **On every push** ([CI](.github/workflows/ci.yml)): Ruff lint, the pytest suite (with no model API keys), and a dry run that validates the [golden evaluation cases](benchmarks/eval/README.md) without calling a model.
+- **On demand** ([workflow](.github/workflows/golden-eval.yml)): the golden cases run through the real models, up to the script, against the thresholds in [`gates.toml`](benchmarks/eval/gates.toml). This costs API money, so it is not part of CI.
+- **Not yet measured:** Persian script and voice quality, ASR thresholds, latency and cost on live runs.
+
+## Status
+
+In development. It runs locally and is not deployed as a hosted service.
+
+## Run it
+
+You need Python 3.12+, [`uv`](https://docs.astral.sh/uv/), FFmpeg on `PATH` and a Gemini API key.
+
+```bash
+uv sync --extra dev --extra web-ui --extra gemini
+cp .env.example .env          # then set GEMINI_API_KEY
+uv run thesisound doctor      # checks the setup
+uv run thesisound-web         # http://127.0.0.1:8000
+```
+
+Development login: phone `09120000000`, code `999999`. Tests: `uv run pytest`.
+
+---
+
 «مقال» ابزاری برای تبدیل موضوع و منابع کاربر به پادکست فارسی منبع‌محور، قابل‌ردیابی و قابل‌ممیزی است. `Thesisound` نام مخزن کد است، نه نام محصول. امروز به‌صورت محلی اجرا می‌شود؛ مقصدش وب میزبانی‌شده با حساب‌های کاربری واقعی است.
 
 ## مسیر فعلی محصول
