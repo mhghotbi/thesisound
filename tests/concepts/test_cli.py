@@ -162,9 +162,11 @@ def _markdown_source() -> str:
 def test_concept_map_cli_help() -> None:
     result = runner.invoke(app, ["concept-map", "--help"])
     assert result.exit_code == 0
-    assert "--chapters" in result.output
-    assert "--rebuild" in result.output
-    assert "--json" in result.output
+    # GitHub Actions forces colour, which splits "--chapters" with escape codes.
+    output = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "--chapters" in output
+    assert "--rebuild" in output
+    assert "--json" in output
 
 
 def test_concept_map_cli_smoke_json(tmp_path: Path, monkeypatch) -> None:
