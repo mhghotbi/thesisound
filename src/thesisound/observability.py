@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import RLock
-from typing import Any, Literal, Protocol, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, Field
@@ -19,6 +19,9 @@ from pydantic import BaseModel, Field
 from thesisound import tracing
 from thesisound.modeling import GroundingMode, ModelUsage
 from thesisound.tracing import EventRecord, SpanRecord, Tracer
+
+if TYPE_CHECKING:
+    from thesisound.config import Settings
 
 CallStatus = Literal[
     "running",
@@ -1866,7 +1869,7 @@ def tracer_from_settings(settings: Any | None = None) -> Tracer:
     )
 
 
-def install_tracer_from_settings(settings: "Settings | None" = None) -> Tracer:
+def install_tracer_from_settings(settings: Settings | None = None) -> Tracer:
     """Build the ambient tracer from settings and install it. Returns it.
 
     The one call an entry point needs so spans and events reach the same ledger

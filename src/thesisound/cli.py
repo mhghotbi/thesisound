@@ -9,7 +9,6 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from thesisound import tracing
 from thesisound.adapters.models.gemini import GeminiStructuredModel
 from thesisound.adapters.parsers.docling_adapter import DoclingParser
 from thesisound.adapters.parsers.epub_adapter import EpubDocumentParser

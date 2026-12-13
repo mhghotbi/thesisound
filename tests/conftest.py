@@ -8,9 +8,9 @@ from uuid import UUID
 import pytest
 
 from thesisound import tracing
-from thesisound.services import evidence_extractor
 from thesisound.config import Settings
 from thesisound.observability import ObservabilityLedger
+from thesisound.services import evidence_extractor
 from thesisound.tracing import EventRecord, SpanRecord, Tracer
 
 

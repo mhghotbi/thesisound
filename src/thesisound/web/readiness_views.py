@@ -12,8 +12,8 @@ operators, the UI gets a clear reason.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable
 
 _FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
@@ -97,7 +97,10 @@ def _detail_for(code: str, status: str, raw: str) -> str:
             match = _COVERAGE_RE.search(raw or "")
             if match:
                 asked, supported = _fa(match.group(1)), _fa(match.group(2))
-                return f"درخواست شما {asked} دقیقه است و شاهدها {supported} دقیقه را پشتیبانی می‌کنند."
+                return (
+                    f"درخواست شما {asked} دقیقه است و "
+                    f"شاهدها {supported} دقیقه را پشتیبانی می‌کنند."
+                )
         if code == "evidence-retention":
             match = _RETENTION_RE.search(raw or "")
             if match:
@@ -296,7 +299,7 @@ def build_readiness_view(
             ReadinessGroup(key, title, rows, summary, tone, first_blocked in rows)
         )
     # Any gate the registry grew but this module has not grouped yet still shows.
-    for code, row in by_code.items():
+    for row in by_code.values():
         if row not in ordered:
             ordered.append(row)
 

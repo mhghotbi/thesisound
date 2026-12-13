@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
-from thesisound import tracing
 from thesisound.config import Settings
 from thesisound.domain import Project, ProjectState, ResearchBrief
 from thesisound.episode_cli import _service as build_episode_service
