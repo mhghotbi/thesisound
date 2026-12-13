@@ -21,6 +21,8 @@ jobs:
     env:
       THESISOUND_MINERU_BACKEND: pipeline
       THESISOUND_MINERU_TIMEOUT_SECONDS: "5400"
+      # CPU conversion of the paper takes longer than the 360 s default.
+      THESISOUND_DOCLING_TIMEOUT_SECONDS: "1800"
       MINERU_MODEL_SOURCE: huggingface
       HF_HOME: ${{ github.workspace }}/.cache/huggingface
 
