@@ -62,6 +62,15 @@ jobs:
           sha256sum benchmarks/parser/runtime/attention-is-all-you-need.pdf \
             | tee benchmarks/parser/runtime/source.sha256
 
+      # The parser itself runs offline, so fetch Docling's public models first.
+      - name: Provision Docling models
+        run: |
+          uv run python - <<'PY'
+          from docling.document_converter import DocumentConverter
+
+          DocumentConverter().convert("benchmarks/parser/runtime/attention-is-all-you-need.pdf")
+          PY
+
       - name: Record tool versions
         run: |
           {
