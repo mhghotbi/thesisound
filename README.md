@@ -19,7 +19,7 @@
 ## How quality is checked
 
 - **On every push** ([CI](.github/workflows/ci.yml)): Ruff lint, the pytest suite (with no model API keys), and a dry run that validates the [golden evaluation cases](benchmarks/eval/README.md) without calling a model.
-- **On demand** ([workflow](.github/workflows/golden-eval.yml)): the golden cases run through the real models, up to the script, against the thresholds in [`gates.toml`](benchmarks/eval/gates.toml). This costs API money, so it is not part of CI.
+- **On demand** ([workflow](.github/workflows/golden-eval.yml)): the golden cases run through the real models, up to the script, against the thresholds in [`gates.toml`](benchmarks/eval/gates.toml). This costs API money, so it is not part of CI. The last [recorded runs](benchmarks/eval/reports/) (August 2026) did not complete any case, so there are no quality scores yet.
 - **Not yet measured:** Persian script and voice quality, ASR thresholds, latency and cost on live runs.
 
 ## Status
