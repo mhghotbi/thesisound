@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from functools import cache
 from importlib import metadata
 from multiprocessing import get_context
 from pathlib import Path
+from queue import Empty
 from typing import Any
 
 from thesisound.ports import DocumentInspection, ParsedBlock, ParsedDocument
@@ -97,6 +99,22 @@ def testing_slow_convert_worker(
                 kind="text",
             )
         ],
+    ).model_dump(mode="json")
+
+
+def testing_large_convert_worker(
+    path: str,
+    *,
+    offline: bool,
+    parser_version: str,
+) -> dict[str, Any]:
+    """Test-only worker whose result is far larger than an OS pipe buffer."""
+
+    del path, offline
+    return ParsedDocument(
+        parser_name="docling",
+        parser_version=parser_version,
+        blocks=[ParsedBlock(source_block_key="big", text="A" * 2_000_000, kind="text")],
     ).model_dump(mode="json")
 
 
@@ -224,22 +242,34 @@ class DoclingParser:
             ),
         )
         process.start()
-        process.join(timeout=self.timeout_seconds)
+        # Read the result before joining: a child cannot exit while a large
+        # result is still waiting in the pipe.
+        deadline = time.monotonic() + self.timeout_seconds
+        message = None
+        while message is None:
+            exited = not process.is_alive()
+            try:
+                message = queue.get(timeout=0.2)
+            except Empty:
+                if exited or time.monotonic() >= deadline:
+                    break
+
+        if message is not None:
+            process.join(timeout=5)
         if process.is_alive():
             process.terminate()
             process.join(timeout=5)
             if process.is_alive():
                 process.kill()
                 process.join(timeout=5)
-            raise DocumentParseError(
-                f"Docling exceeded the {self.timeout_seconds}-second timeout."
-            )
-
-        if queue.empty():
+        if message is None:
+            if time.monotonic() >= deadline:
+                raise DocumentParseError(
+                    f"Docling exceeded the {self.timeout_seconds}-second timeout."
+                )
             raise DocumentParseError(
                 f"Docling worker exited without a result (exit={process.exitcode})."
             )
-        message = queue.get_nowait()
         if message[0] == "error":
             _, error_type, error_message = message
             raise DocumentParseError(f"{error_type}: {error_message}")

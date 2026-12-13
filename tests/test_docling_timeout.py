@@ -71,6 +71,28 @@ def test_docling_worker_success_path(tmp_path: Path) -> None:
     assert parsed.blocks[0].text.startswith("A")
 
 
+def test_docling_worker_returns_result_larger_than_pipe_buffer(tmp_path: Path) -> None:
+    source = tmp_path / "book.md"
+    source.write_text("# Title\n\nBody text for inspection.\n", encoding="utf-8")
+    inspection = DocumentInspection(
+        path=source.resolve(),
+        mime_type="text/markdown",
+        extension=".md",
+        file_size_bytes=source.stat().st_size,
+        sha256="f" * 64,
+        sampled_text_characters=40,
+    )
+    parser = DoclingParser(
+        timeout_seconds=30,
+        convert_worker_ref=f"{_WORKER}:testing_large_convert_worker",
+        version_resolver=lambda: "test",
+    )
+
+    parsed = parser.parse(source, inspection)
+
+    assert len(parsed.blocks[0].text) == 2_000_000
+
+
 def test_ingestion_falls_back_when_native_fails_formula_gate(tmp_path: Path) -> None:
     source = tmp_path / "paper.md"
     source.write_text("# Paper\n\nBody\n", encoding="utf-8")
