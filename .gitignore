@@ -44,3 +44,6 @@ benchmarks/model-trials/
 
 # Sepidour vLLM parameter-compatibility sweep -- local only
 benchmarks/vllm-param-compat/
+
+# Machine-specific OCR tooling
+.tools/
