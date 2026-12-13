@@ -29,7 +29,7 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --extra dev --extra web-ui
+        run: uv sync --extra dev --extra web-ui --extra gemini
 
       - name: Lint
         run: uv run ruff check . --output-format=github
