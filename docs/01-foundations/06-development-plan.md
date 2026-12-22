@@ -12,7 +12,7 @@ input fidelity → evidence fidelity → episode sufficiency → script fidelity
 → discovery and multi-source breadth → end-user UI → persistence and deployment
 ```
 
-> **بازنگری ۲۰۲۶-۰۸-۱۹:** پس از M7، ادامهٔ مسیر دیگر M8–M10 نیست؛ [`10-personal-learning-companion-development-plan.md`](10-personal-learning-companion-development-plan.md) جای آن‌ها را می‌گیرد (P0 قرارداد → P1 نقشهٔ مفهومی → P2 کامل‌بودن شواهد → P3 `source_coverage` → P4 متن → P5 UI → P6 ارزیابی). دیگر «End-user UI» جداگانه‌ای وجود ندارد: مالک همان اپراتور است.
+> **بازنگری ۲۰۲۶-۰۸-۱۹:** پس از M7، ادامهٔ مسیر دیگر M8–M10 نیست؛ [`10-personal-learning-companion-development-plan.md`](10-personal-learning-companion-development-plan.md) جای آن‌ها را می‌گیرد (P0 قرارداد → P1 نقشهٔ مفهومی → P2 کامل‌بودن شواهد → P3 `source_coverage` → P4 متن → P5 UI → P6 ارزیابی). دیگر «End-user UI» جداگانه‌ای وجود ندارد: مالک همان اپراتور است. (به‌روزرسانی ۲۰۲۶-۰۸-۲۲: محصول با حساب برای افراد دیگر روی وب میزبانی می‌شود، پس M10 دوباره باز است؛ [`PRODUCT.md`](../../PRODUCT.md).)
 
 ## قواعد سراسری
 
@@ -39,9 +39,10 @@ input fidelity → evidence fidelity → episode sufficiency → script fidelity
 | M6 | TTS، ASR و Audio QA | [`../03-web-ui/09-audio-vertical-slice.md`](../03-web-ui/09-audio-vertical-slice.md) |
 | M6.5 | Operator UI | [`../03-web-ui/`](../03-web-ui/) |
 | M7 | Source Discovery | [`../04-integrations/02-source-discovery-large-docs-and-revision.md`](../04-integrations/02-source-discovery-large-docs-and-revision.md) |
-| M8–M10 | **بازنشسته** — جایگزین: فازهای P0–P6 سند ۱۰ | [`10-personal-learning-companion-development-plan.md`](10-personal-learning-companion-development-plan.md) |
+| M8–M9 | **بازنشسته** — جایگزین: فازهای P0–P6 سند ۱۰ | [`10-personal-learning-companion-development-plan.md`](10-personal-learning-companion-development-plan.md) |
+| M10 | Persistence، jobs و deployment — باز | [`../../STATUS.md`](../../STATUS.md) |
 
-بخش‌های زیر دربارهٔ M8–M10 فقط به‌عنوان سابقهٔ تصمیم نگه داشته شده‌اند. M8 (reconciliation چندمنبعی کامل) و M9 (UI کاربر نهایی) دیگر هدف نیستند؛ M10 فقط اگر استفادهٔ واقعی نیاز را ثابت کرد.
+بخش‌های M8 (reconciliation چندمنبعی کامل) و M9 (UI کاربر نهایی) فقط به‌عنوان سابقهٔ تصمیم نگه داشته شده‌اند و دیگر هدف نیستند. M10 برای نسخهٔ میزبانی‌شده لازم است ولی هنوز برنامه‌ریزی نشده.
 
 ## Milestone 8 — Multi-source reconciliation (بازنشسته)
 

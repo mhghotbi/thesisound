@@ -45,15 +45,13 @@ Document Map باید تصویری کلی از کل منبع یا محدوده �
 
 این مرحله نسبت به استخراج claim برای تک‌تک blockها ارزان‌تر است و برای تصمیم‌گیری درباره اینکه کجا باید توکن بیشتری مصرف شود لازم است.
 
-برای کتاب کامل، این map در آینده باید سلسله‌مراتبی باشد:
+برای سند بزرگ، map روی partitionها ساخته و سپس merge می‌شود. نقشهٔ چندسطحی کامل هنوز کار آینده است:
 
 ```text
 book map
   -> chapter map
   -> section map
 ```
-
-نسخه فعلی برای یک فصل یا سند محدود طراحی شده است.
 
 ### ۳. Evidence extraction وابسته به خروجی
 
@@ -205,9 +203,7 @@ src/thesisound/services/evidence_scope.py
 src/thesisound/services/source_analysis_service.py
 src/thesisound/services/source_artifact_store.py
 src/thesisound/source_analysis.py
-prompts/evidence_extraction/1.1.0/
-prompts/evidence_extraction/1.2.0/
-prompts/evidence_extraction/1.3.0/
+prompts/evidence_extraction/2.1.0/
 ```
 
 `extract-evidence` و `analyze-source` profile را خودکار از Research Brief پروژه می‌سازند. CLI پارامتر duration جداگانه ندارد؛ منبع حقیقت همان `target_duration_minutes` در brief است تا دو تنظیم متناقض ایجاد نشود.

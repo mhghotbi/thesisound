@@ -12,30 +12,30 @@ Every piece of chapter scoping is already written and tested:
 
 | Piece | Where | State |
 |---|---|---|
-| `ProjectScope(source_id, chapter_indexes)` | [`domain.py:127`](../../src/thesisound/domain.py:127) | shipped |
-| `Project.scope` | [`domain.py:536`](../../src/thesisound/domain.py:536) | shipped |
-| Chapter filter + prerequisite closure | [`cell_selection.py:34`](../../src/thesisound/services/cell_selection.py:34) | shipped |
-| Chapter titles in the derived brief | [`source_coverage_brief.py:88`](../../src/thesisound/services/source_coverage_brief.py:88) | shipped |
-| Scoped pre-run cost | [`cost_estimate.py:97`](../../src/thesisound/services/cost_estimate.py:97) | shipped |
-| Extraction seeded from in-scope cells | [`analysis_profile.py:216`](../../src/thesisound/services/analysis_profile.py:216) | shipped |
-| Chapter subset in the builder | [`concept_map_builder.py:462`](../../src/thesisound/services/concept_map_builder.py:462) | shipped |
-| `thesisound concept-map --chapters 1,3` | [`concept_map_cli.py:27`](../../src/thesisound/concept_map_cli.py:27) | shipped |
+| `ProjectScope(source_id, chapter_indexes)` | [`domain.py:134`](../../src/thesisound/domain.py#L134) | shipped |
+| `Project.scope` | [`domain.py:535`](../../src/thesisound/domain.py#L535) | shipped |
+| Chapter filter + prerequisite closure | [`cell_selection.py:34`](../../src/thesisound/services/cell_selection.py#L34) | shipped |
+| Chapter titles in the derived brief | [`source_coverage_brief.py:88`](../../src/thesisound/services/source_coverage_brief.py#L88) | shipped |
+| Scoped pre-run cost | [`cost_estimate.py:97`](../../src/thesisound/services/cost_estimate.py#L97) | shipped |
+| Extraction seeded from in-scope cells | [`analysis_profile.py:216`](../../src/thesisound/services/analysis_profile.py#L216) | shipped |
+| Chapter subset in the builder | [`concept_map_builder.py:463`](../../src/thesisound/services/concept_map_builder.py#L463) | shipped |
+| `thesisound concept-map --chapters 1,3` | [`concept_map_cli.py:27`](../../src/thesisound/concept_map_cli.py#L27) | shipped |
 
-And **no line in `src/` ever constructs a `ProjectScope`.** The only constructors are in `tests/concepts/`. The same holds for the intent that gives scope its meaning: `LessonIntent.SOURCE_COVERAGE` is never assigned outside tests either, so `Project.lesson_intent` is always the [`FOCUSED_QUESTION`](../../src/thesisound/domain.py:532) default. The creation form ([`projects/new.html`](../../src/thesisound/web/templates/projects/new.html)) still collects topic, must-include, exclusions, audience, prior knowledge, duration and mode — no source, no intent, no scope, no compression.
+And **no line in `src/` ever constructs a `ProjectScope`.** The only constructors are in `tests/concepts/`. The same holds for the intent that gives scope its meaning: `LessonIntent.SOURCE_COVERAGE` is never assigned outside tests either, so `Project.lesson_intent` is always the [`FOCUSED_QUESTION`](../../src/thesisound/domain.py#L531) default. The creation form ([`projects/new.html`](../../src/thesisound/web/templates/projects/new.html)) still collects topic, must-include, exclusions, audience, prior knowledge, duration and mode — no source, no intent, no scope, no compression.
 
 This is not a missing feature so much as a missing **write**. Everything downstream of the decision is built; the decision has nowhere to be made.
 
 ### 1.2 In the built pipeline the filter runs after the passes it should have bounded
 
-The CLI is the only path that applies `--chapters` before spending: [`concept_map_pipeline.py:168`](../../src/thesisound/services/concept_map_pipeline.py:168) detects chapters, keeps the requested ones, and partitions only their blocks for the document map, then passes `chapter_indexes` to the builder at [`:210`](../../src/thesisound/services/concept_map_pipeline.py:210).
+The CLI is the only path that applies `--chapters` before spending: [`concept_map_pipeline.py:169`](../../src/thesisound/services/concept_map_pipeline.py#L169) detects chapters, keeps the requested ones, and partitions only their blocks for the document map, then passes `chapter_indexes` to the builder at [`:219`](../../src/thesisound/services/concept_map_pipeline.py#L219).
 
-Until 2026-08-20 it also never ran. Any strict subset raised `AssertionError: Chapter partitions changed block order or coverage.` before the first model call, because the mapper validates its partitions against the block list it is handed and the pipeline handed it the whole document alongside subset partitions ([`document_mapper.py:396`](../../src/thesisound/services/document_mapper.py:396)). Fixed in the same change as this spec, with a regression test; the defect is recorded here because it is the reason no measurement below comes from a real scoped run, and because "the control exists" and "the control works" turned out to be different claims.
+Until 2026-08-20 it also never ran. Any strict subset raised `AssertionError: Chapter partitions changed block order or coverage.` before the first model call, because the mapper validates its partitions against the block list it is handed and the pipeline handed it the whole document alongside subset partitions ([`document_mapper.py:422`](../../src/thesisound/services/document_mapper.py#L422)). Fixed in the same change as this spec, with a regression test; the defect is recorded here because it is the reason no measurement below comes from a real scoped run, and because "the control exists" and "the control works" turned out to be different claims.
 
-The real pipeline does neither. [`source_analysis_service.map_document`](../../src/thesisound/services/source_analysis_service.py:223) calls the mapper with **no** `partitions`, so partitioning falls back to input size over the whole document, and [`_maybe_build_concept_map`](../../src/thesisound/services/source_analysis_service.py:283) calls `builder.build(...)` with **no** `chapter_indexes`. The whole book is mapped and celled; `select_cells` then discards what is out of scope.
+The real pipeline does neither. [`source_analysis_service.map_document`](../../src/thesisound/services/source_analysis_service.py#L148) calls the mapper with **no** `partitions`, so partitioning falls back to input size over the whole document, and [`_maybe_build_concept_map`](../../src/thesisound/services/source_analysis_service.py#L297) calls `builder.build(...)` with **no** `chapter_indexes`. The whole book is mapped and celled; `select_cells` then discards what is out of scope.
 
 So the output of the product is already correct — out-of-scope chapters never reach the lesson. What is wrong is that the build reads, models and reasons over chapters nobody asked for, and that no owner can say so in the first place.
 
-(The concept-map path is also still dark: [`concept_map_on_analysis_enabled = False`](../../src/thesisound/config.py:235), "off until P3 step 18".)
+(The concept-map path is also still dark: [`concept_map_on_analysis_enabled = False`](../../src/thesisound/config.py#L262), "off until P3 step 18".)
 
 ### 1.3 What the chapters of a real book actually are
 
@@ -70,9 +70,9 @@ Per chapter, for the largest document:
 
 **28% of the tokens in this book are notes, index and imprint matter.** The single largest "chapter" in it is the endnotes. The other multi-chapter source has the same shape at smaller scale (4.4% apparatus, plus a 17-token `part2` stub that is a chapter by detection and nothing by content).
 
-That is what makes the ordering a cost question with a quality edge, and the shape of the waste is worth stating precisely because the obvious guess is wrong. `DocumentMapSection.function` has no back-matter value ([`domain.py:260`](../../src/thesisound/domain.py:260)), so one would expect the endnotes to be classified `other` and the cell validator — which requires a cell for every section that is not `front_matter` or `transition` ([`concept_map_builder.py:277`](../../src/thesisound/services/concept_map_builder.py:277)) — to force concepts out of an index. Reading the 13 real document maps says otherwise: **the mapper already labels notes, index, acknowledgements and the publisher's note `front_matter`**, so they are exempt and no cell is ever demanded of them. The enum is missing a name, not a behaviour.
+That is what makes the ordering a cost question with a quality edge, and the shape of the waste is worth stating precisely because the obvious guess is wrong. `DocumentMapSection.function` has no back-matter value ([`domain.py:260`](../../src/thesisound/domain.py#L260)), so one would expect the endnotes to be classified `other` and the cell validator — which requires a cell for every section that is not `front_matter` or `transition` ([`concept_map_builder.py:278`](../../src/thesisound/services/concept_map_builder.py#L278)) — to force concepts out of an index. Reading the 13 real document maps says otherwise: **the mapper already labels notes, index, acknowledgements and the publisher's note `front_matter`**, so they are exempt and no cell is ever demanded of them. The enum is missing a name, not a behaviour.
 
-What actually happens is worse in cost and better in correctness. Seven of the 15 chapters of the largest book resolve to nothing but `front_matter` sections — 72,949 tokens, the same 28% — and the builder has no guard for that case: it calls `extract_chapter_cells` for every chapter regardless ([`concept_map_builder.py:497`](../../src/thesisound/services/concept_map_builder.py:497)), sending the chapter's full text and retrying up to three times on a chapter that cannot produce a valid label. Commit `1dee0e5` is exactly this arriving as a crash — "a front-matter chapter with no real concept keeps getting the same rejected label from the model, the retry loop gives up early" — and its fix was to drop the rejected labels on the last attempt rather than to stop asking. So the map pass reads the apparatus, the cell pass reads it again and argues with the model about it, and the output is correctly empty.
+What actually happens is worse in cost and better in correctness. Seven of the 15 chapters of the largest book resolve to nothing but `front_matter` sections — 72,949 tokens, the same 28% — and the builder has no guard for that case: it calls `extract_chapter_cells` for every chapter regardless ([`concept_map_builder.py:498`](../../src/thesisound/services/concept_map_builder.py#L498)), sending the chapter's full text and retrying up to three times on a chapter that cannot produce a valid label. Commit `1dee0e5` is exactly this arriving as a crash — "a front-matter chapter with no real concept keeps getting the same rejected label from the model, the retry loop gives up early" — and its fix was to drop the rejected labels on the last attempt rather than to stop asking. So the map pass reads the apparatus, the cell pass reads it again and argues with the model about it, and the output is correctly empty.
 
 ### 1.4 What scoping early is and is not worth
 
@@ -85,7 +85,7 @@ Honest arithmetic for `4c598a0d`, scoped to ch2+ch3 (57,311 tokens, 22% of the b
 
 **The money saved is about 13 cents per source per build.** Cost is not the argument, and this spec does not pretend otherwise. Two other things are:
 
-- **Wall clock.** The cell loop is sequential, one chapter at a time ([`concept_map_builder.py:497`](../../src/thesisound/services/concept_map_builder.py:497)), and cross-chapter pairs are `2n − 3` for `n` chapters ([`iter_chapter_pairs_within_window`](../../src/thesisound/services/concept_map_builder.py:1008), window 2). Fifteen chapters is 15 cell calls + up to 15 consolidations + 15 intra-edge calls + 27 pair calls — **57 to 72 model calls before extraction begins.** Two chapters is 5 to 7.
+- **Wall clock.** The cell loop is sequential, one chapter at a time ([`concept_map_builder.py:498`](../../src/thesisound/services/concept_map_builder.py#L498)), and cross-chapter pairs are `2n − 3` for `n` chapters ([`iter_chapter_pairs_within_window`](../../src/thesisound/services/concept_map_builder.py#L1010), window 2). Fifteen chapters is 15 cell calls + up to 15 consolidations + 15 intra-edge calls + 27 pair calls — **57 to 72 model calls before extraction begins.** Two chapters is 5 to 7.
 - **Arguing with the model about an index.** §1.3. Seven of 15 chapters (72,949 tokens) go through the cell pass, with retries, to produce nothing. Most of that is recoverable *without* scope, by skipping the pass for a chapter whose sections are all exempt — a separate change of the same shape as spec [`06`](06-conditional-document-map.md), not a reason to scope.
 
 ## 2. Design
@@ -105,7 +105,7 @@ This spec owns the second and the minimum of the first needed to reach it: the c
 
 Spec [`12-stop-budget.md`](12-stop-budget.md) caps a build at three human stops — Sources, Plan, Audio — and says a fourth cannot be added without removing one. A chapter picker must therefore not be a screen of its own.
 
-It does not need to be. Parsing already happens at **upload** ([`ingest_uploaded_source`](../../src/thesisound/web/source_ingestion.py:41)), and both `BlockBuilder` and `detect_chapters` are pure. Measured on the two multi-chapter sources, the whole detection path costs:
+It does not need to be. Parsing already happens at **upload** ([`ingest_uploaded_source`](../../src/thesisound/web/source_ingestion.py#L41)), and both `BlockBuilder` and `detect_chapters` are pure. Measured on the two multi-chapter sources, the whole detection path costs:
 
 | Source | Load parsed doc | Build blocks | Detect chapters | Total |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@ Per chapter: index (1-based), title, block count, **token count and share of the
 
 It must **not** show `SourceChapter.estimated_minutes`. Before Pass 2 that field is `Σ tokens / 300` — a reading-length proxy that `10c` §P1 Step 2 explicitly replaces with cell minutes later. On the real book it reads *168 minutes* for the endnotes chapter. Presented next to a form about lesson length it is not an approximation, it is a wrong number. Minutes appear on the concept-map page, after cells exist.
 
-Below the list: the map+cells estimate for the current selection, from the already-shipped `estimate_tokens(chapter_token_total(blocks, selected_block_ids))` ([`concept_map_pipeline.py:60`](../../src/thesisound/services/concept_map_pipeline.py:60)), priced when `config/model-pricing.toml` has a row for `model_fast` and shown as tokens only when it does not. It is labelled as covering the map and cell passes only — extraction, planning, script and verification cannot be estimated before cells exist, and their estimate stays on the concept-map page where `cost_estimate.estimate` already lives.
+Below the list: the map+cells estimate for the current selection, from the already-shipped `estimate_tokens(chapter_token_total(blocks, selected_block_ids))` ([`concept_map_pipeline.py:61`](../../src/thesisound/services/concept_map_pipeline.py#L61)), priced when `config/model-pricing.toml` has a row for `model_fast` and shown as tokens only when it does not. It is labelled as covering the map and cell passes only — extraction, planning, script and verification cannot be estimated before cells exist, and their estimate stays on the concept-map page where `cost_estimate.estimate` already lives.
 
 **All chapters start checked.** Apparatus chapters may be *annotated* ("looks like front/back matter") from a conservative title match, but nothing is ever unchecked automatically. Silently dropping content is a correctness risk; an unchecked box the owner can see is not. The token-share column is what makes a 20%-of-the-book endnotes chapter obvious without guessing on behalf of the owner.
 
@@ -136,7 +136,7 @@ Validation: `lesson_intent == source_coverage` requires exactly one selected sou
 
 Both edits are in `source_analysis_service`, and both mirror what the CLI pipeline already does:
 
-1. `map_document` builds `partitions` from the in-scope chapters — the same six lines as [`concept_map_pipeline.py:183`](../../src/thesisound/services/concept_map_pipeline.py:183) — and passes them to `DocumentMapperService.map_document`. Extract that block into one function used by both callers; two copies of a partitioning rule is how the CLI and the web drift apart.
+1. `map_document` builds `partitions` from the in-scope chapters — the same six lines as [`concept_map_pipeline.py:192`](../../src/thesisound/services/concept_map_pipeline.py#L192) — and passes them to `DocumentMapperService.map_document`. Extract that block into one function used by both callers; two copies of a partitioning rule is how the CLI and the web drift apart.
 2. `_maybe_build_concept_map` passes `chapter_indexes=project.scope.chapter_indexes`.
 
 Reading the shared document-map cache stays enabled: a cached **whole-document** map is a superset of a scoped one, and `_sections_for_chapter` selects from it for free. Only writing is restricted — see D6.
@@ -145,21 +145,21 @@ Reading the shared document-map cache stays enabled: a cached **whole-document**
 
 `DocumentMapCache` is keyed by `content_key = parsed_document_key(parsed)`, the identity of the whole parsed body. A map covering three of fifteen chapters written under that key would be served to every later project on the same book as if it were complete.
 
-Use the mechanism already there for exactly this: [`is_shareable_document_map`](../../src/thesisound/services/document_map_cache.py:35) refuses maps carrying certain warning prefixes. Same shape as the rule in spec [`06`](06-conditional-document-map.md) §4.2 that a synthetic map is never cached.
+Use the mechanism already there for exactly this: [`is_shareable_document_map`](../../src/thesisound/services/document_map_cache.py#L39) refuses maps carrying certain warning prefixes. Same shape as the rule in spec [`06`](06-conditional-document-map.md) §4.2 that a synthetic map is never cached.
 
 **Shipped 2026-08-20** with the `--chapters` fix, ahead of the rest of this spec, because the CLI path could otherwise have written a subset map the moment it started working: `SCOPED_CHAPTERS_PREFIX` exists, `_warnings_are_shareable` rejects it, and the CLI pipeline stamps every scoped map with the chapter numbers it covers. D5 only has to keep stamping it.
 
 ### D7 — Per-chapter caching makes widening scope cheap; the resume checkpoint should not be lost
 
-`_build_or_load_chapter` saves a cache entry per chapter keyed by `chapter_hash(chapter, blocks)` **whether or not the build is a subset** ([`concept_map_builder.py:656`](../../src/thesisound/services/concept_map_builder.py:656)). Widening scope from ch2+ch3 to ch2–ch5 therefore pays only for ch4 and ch5. This already works and is the reason scoping early does not become a trap.
+`_build_or_load_chapter` saves a cache entry per chapter keyed by `chapter_hash(chapter, blocks)` **whether or not the build is a subset** ([`concept_map_builder.py:657`](../../src/thesisound/services/concept_map_builder.py#L657)). Widening scope from ch2+ch3 to ch2–ch5 therefore pays only for ch4 and ch5. This already works and is the reason scoping early does not become a trap.
 
-One thing does regress today: `subset = chapter_indexes is not None` disables both the source-level cache **and** the partial checkpoint ([`:466`](../../src/thesisound/services/concept_map_builder.py:466), [`:486`](../../src/thesisound/services/concept_map_builder.py:486)). Disabling the source-level cache is correct — a partial map must never masquerade as the full one. Disabling resume is not: it was incidental to a CLI flag and becomes a real loss once scope is the normal path. Record the scope signature in `ConceptMapPartial` and match on it, so a scoped build resumes into the same scope and only into that scope.
+One thing does regress today: `subset = chapter_indexes is not None` disables both the source-level cache **and** the partial checkpoint ([`:467`](../../src/thesisound/services/concept_map_builder.py#L467), [`:487`](../../src/thesisound/services/concept_map_builder.py#L487)). Disabling the source-level cache is correct — a partial map must never masquerade as the full one. Disabling resume is not: it was incidental to a CLI flag and becomes a real loss once scope is the normal path. Record the scope signature in `ConceptMapPartial` and match on it, so a scoped build resumes into the same scope and only into that scope.
 
 ### D8 — Closure cannot reach a chapter that was never built
 
 This is the one thing the reordering genuinely costs, and it must be stated rather than discovered.
 
-`select_cells` walks `prerequisite` edges backwards and may pull cells **from outside the chapter scope** ([`cell_selection.py:43`](../../src/thesisound/services/cell_selection.py:43)). That works today because every chapter has cells. Once out-of-scope chapters are never celled, their cells do not exist and no edge points at them: closure degrades from *"any prerequisite in the book"* to *"any prerequisite in the built scope"*.
+`select_cells` walks `prerequisite` edges backwards and may pull cells **from outside the chapter scope** ([`cell_selection.py:43`](../../src/thesisound/services/cell_selection.py#L43)). That works today because every chapter has cells. Once out-of-scope chapters are never celled, their cells do not exist and no edge points at them: closure degrades from *"any prerequisite in the book"* to *"any prerequisite in the built scope"*.
 
 Decision: **accept it, and make it visible.** Building a chapter lazily when closure asks for it would spend money after the owner approved an estimate, which is worse than a stated limit. Two obligations follow:
 
@@ -170,9 +170,9 @@ Cross-chapter edges over a non-contiguous selection are kept as they are: with c
 
 ### D9 — Changing scope after a build
 
-Nothing new is required for extraction. [`reusable_claim_ledger`](../../src/thesisound/services/corpus_reuse.py:25) replans with `resolve_extraction_seeds` over the effective map; a scope change changes the in-scope cells, which changes `selected_block_ids`, which misses as `selected_blocks_mismatch` and rebuilds. That is already the behaviour the seed fix restored.
+Nothing new is required for extraction. [`reusable_claim_ledger`](../../src/thesisound/services/corpus_reuse.py#L25) replans with `resolve_extraction_seeds` over the effective map; a scope change changes the in-scope cells, which changes `selected_block_ids`, which misses as `selected_blocks_mismatch` and rebuilds. That is already the behaviour the seed fix restored.
 
-What is required: narrowing or widening scope after a plan exists marks planning and everything after it stale — the `10c` release gate ("changing compression/target/scope after planning marks downstream stale"). Scope changes go through the existing `sources` rewind target ([`workflow_revision.py:16`](../../src/thesisound/services/workflow_revision.py:16)); scope is not editable while a run is active.
+What is required: narrowing or widening scope after a plan exists marks planning and everything after it stale — the `10c` release gate ("changing compression/target/scope after planning marks downstream stale"). Scope changes go through the existing `sources` rewind target ([`workflow_revision.py:16`](../../src/thesisound/services/workflow_revision.py#L16)); scope is not editable while a run is active.
 
 ### D10 — CLI parity
 
@@ -182,7 +182,7 @@ What is required: narrowing or widening scope after a plan exists marks planning
 
 - **Sub-chapter scope** (sections, page ranges, "the first half of chapter 4"). `ProjectScope` is chapter-granular by design; finer selection belongs to compression and tiering, which already exist.
 - **Multi-source scope.** `ProjectScope` holds one `source_id` because `source_coverage` is a one-source lesson (`10b` §B1.1). Multi-source projects keep `scope = None`.
-- **Scoping `focused_question`.** Its extraction is duration-ranked over the whole source and does not consult `select_cells` at all ([`analysis_profile.py:214`](../../src/thesisound/services/analysis_profile.py:214)). Adding chapter scope there changes the extraction contract of the shipped product for a benefit nobody has asked for.
+- **Scoping `focused_question`.** Its extraction is duration-ranked over the whole source and does not consult `select_cells` at all ([`analysis_profile.py:214`](../../src/thesisound/services/analysis_profile.py#L214)). Adding chapter scope there changes the extraction contract of the shipped product for a benefit nobody has asked for.
 - **Automatic exclusion of front/back matter.** D3. Annotate, never uncheck.
 - **Scoping the parse.** Chapter detection reads the headings and TOC of the whole document; parsing a subset would break the detector that names the chapters.
 - **Lazy chapter building on closure demand.** D8.

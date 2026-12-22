@@ -2,7 +2,7 @@
 
 مرتبط: ورودی این stage خروجی [`01-document-ingestion.md`](01-document-ingestion.md) است؛ عمق استخراج شواهد را [`04-output-aware-analysis-budget.md`](04-output-aware-analysis-budget.md) تعیین می‌کند.
 
-> **بازنگری ۲۰۲۶-۰۸-۱۹ ([سند ۱۰](../01-foundations/10-personal-learning-companion-development-plan.md) §6، §8، P1–P2):** این سند وضعیت as-built است. **پیاده‌شده در گام ۱۳–۱۶ (P2) و P1:** (۱) Document Map فصل‌به‌فصل ساخته می‌شود (partition = فصل، نه ۲۵۰k کاراکتر) و بالای آن لایهٔ **سلول‌های مفهومی و یال‌ها** می‌آید (P1)؛ (۲) **استخراج ۲.۰** — همهٔ اقلام (تعریف، تمایز، مثال، اعتراض، پاسخ) claim با excerpt و نوع می‌شوند، `must_not_be_lost` پرچم روی claim است، بلاک‌های متراکم `more_claims_available` می‌گیرند (گذر دوم برای `source_coverage` در P3 فعال می‌شود) و `excerpt_char_coverage` هر بلاک ثبت می‌شود؛ (۳) reconciliation بین `claim_type`های متفاوت merge نمی‌کند و merge گروه‌ها `canonical_claim_id` برمی‌گرداند. فهرست «خروجی draft» در §۳ همان انبارهٔ واحد claim است.
+> **بازنگری ۲۰۲۶-۰۸-۱۹ ([سند ۱۰](../01-foundations/10-personal-learning-companion-development-plan.md) §6، §8، P1–P2):** این سند وضعیت as-built است. **پیاده‌شده در گام ۱۳–۱۶ (P2) و P1:** (۱) Document Map فصل‌به‌فصل ساخته می‌شود (partition = فصل، نه ۲۵۰k کاراکتر) و بالای آن لایهٔ **سلول‌های مفهومی و یال‌ها** می‌آید (P1)؛ (۲) **استخراج ۲.۰** — همهٔ اقلام claim با excerpt و نوع می‌شوند (از ۲.۱.۰ نوع جداگانهٔ اعتراض/پاسخ وجود ندارد)، `must_not_be_lost` پرچم روی claim است، بلاک‌های متراکم `more_claims_available` می‌گیرند (گذر دوم برای `source_coverage` فعال است) و `excerpt_char_coverage` هر بلاک ثبت می‌شود؛ (۳) reconciliation بین `claim_type`های متفاوت merge نمی‌کند و merge گروه‌ها `canonical_claim_id` برمی‌گرداند. فهرست «خروجی draft» در §۳ همان انبارهٔ واحد claim است.
 
 این subsystem یک منبع parse‌شده را به Claim Ledger قابل‌ممیزی تبدیل می‌کند. هدف آن «خلاصه‌سازی سند» نیست؛ هدف ساختن یک لایه شواهد است که مراحل بعدی مانند episode planning و script writing بتوانند دوباره به متن اصلی برگردند.
 
@@ -146,9 +146,9 @@ front_matter
 
 مرز صادقانه: اگر جلد یا صفحهٔ عنوان به‌جای front matter به‌عنوان متن عادی parse شود، کلید عوض می‌شود و کش hit نمی‌کند. تطبیق تقریبی (near-duplicate) عمداً پیاده نشده است، چون نقشهٔ اشتباه صدا نمی‌دهد و فقط بی‌سروصدا بخش‌ها را بد برچسب می‌زند.
 
-### محدودیت vertical slice
+### سند بزرگ
 
-در این نسخه، Document Map برای یک فصل یا سند محدود طراحی شده است؛ اگر مجموع متن از budget پیکربندی‌شده بزرگ‌تر باشد، stage متوقف می‌شود. برای جزئیات محدودیت و طرح آینده (نقشهٔ سلسله‌مراتبی book → chapter → section) به بخش «کارهای بعدی» در [`04-output-aware-analysis-budget.md`](04-output-aware-analysis-budget.md) مراجعه کنید.
+سند بزرگ‌تر از budget یک فراخوانی رد نمی‌شود: به partitionهای کامل شکسته می‌شود، هر partition جدا نقشه‌برداری می‌شود و سپس یک merge سراسری اجرا می‌شود ([`../04-integrations/02-source-discovery-large-docs-and-revision.md`](../04-integrations/02-source-discovery-large-docs-and-revision.md)).
 
 ---
 
@@ -158,7 +158,7 @@ front_matter
 
 ```text
 src/thesisound/services/evidence_extractor.py
-prompts/evidence_extraction/2.0.0/   (فعال؛ 1.0.0…1.4.0 برای reproducibility نگه داشته شده)
+prompts/evidence_extraction/2.1.0/   (فعال؛ 1.0.0…2.0.0 برای reproducibility نگه داشته شده)
 ```
 
 هر semantic block در یک model run مستقل تحلیل می‌شود. ورودی محدود است به:
@@ -168,11 +168,11 @@ prompts/evidence_extraction/2.0.0/   (فعال؛ 1.0.0…1.4.0 برای reproduc
 - context کوتاه section؛
 - working thesis سند.
 
-مدل یک انبارهٔ واحد `claims` می‌دهد. هر قلم — از جمله تعریف، تمایز، مثال، اعتراض و پاسخ — claim است با `claim_type`، supporting excerpt، و در صورت نیاز `term` / `contrast` / `responds_to_excerpt` / `must_not_be_lost`. Qualification روی همان claim می‌ماند.
+مدل یک انبارهٔ واحد `claims` می‌دهد. هر قلم — از جمله تعریف، تمایز و مثال — claim است با `claim_type`، supporting excerpt، و در صورت نیاز `term` / `contrast` / `must_not_be_lost`. Qualification روی همان claim می‌ماند.
 
 مدل ID یا locator تولید نمی‌کند. application پس از validation آن‌ها را می‌سازد.
 
-**بسته در P2 (ممیزی ۲۰۲۶-۰۸-۱۹ F2–F4):** تعریف/تمایز/مثال/اعتراض/پاسخ دیگر رشتهٔ آزاد بدون excerpt نیستند؛ `must_not_be_lost` پرچم claim است و planner ۱.۳.۰ حذف بی‌دلیل را رد می‌کند. سقف `max_claims_per_block` با `more_claims_available` علامت می‌خورد (گذر دوم برای نیت `source_coverage` در P3).
+**بسته در P2 (ممیزی ۲۰۲۶-۰۸-۱۹ F2–F4):** تعریف/تمایز/مثال/اعتراض/پاسخ دیگر رشتهٔ آزاد بدون excerpt نیستند؛ `must_not_be_lost` پرچم claim است و planner ۱.۳.۰ حذف بی‌دلیل را رد می‌کند. سقف `max_claims_per_block` با `more_claims_available` علامت می‌خورد (گذر دوم برای نیت `source_coverage` اجرا می‌شود).
 
 ### Persistence مرحله‌ای
 
@@ -182,7 +182,7 @@ prompts/evidence_extraction/2.0.0/   (فعال؛ 1.0.0…1.4.0 برای reproduc
 sources/<source-id>/evidence/extractions/<block-id>.json
 ```
 
-اگر پردازش block دهم شکست بخورد، خروجی ۹ block قبلی برای debugging باقی می‌ماند. نسخه فعلی هنوز resume خودکار از همان block را انجام نمی‌دهد، اما artifact لازم برای آن را حفظ می‌کند.
+اگر پردازش block دهم شکست بخورد، خروجی ۹ block قبلی برای debugging باقی می‌ماند. در اجرای بعدی، blockهایی که قرارداد استخراج و هویت متنشان عوض نشده دوباره استفاده می‌شوند و فقط بقیه به مدل می‌روند.
 
 ---
 

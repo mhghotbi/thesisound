@@ -6,7 +6,7 @@ A process-adoption study, not a code-reuse study. The stacks share nothing at th
 
 **Items 1–10 are implemented.** Item 9 produced [`03-production-sop.md`](03-production-sop.md); item 6 produced [`../../benchmarks/eval/`](../../benchmarks/eval/). Items 11–14 remain open.
 
-**Second study (2026-08-19), items 15–24 below**, read the AQT Maker / KMS knowledge-graph side of `server-mono` (`apps/aqt-maker/src/pdf-aqt/`, `libs/lxd-engine/`, `libs/mission-engine/`, `libs/database/prisma/schema.prisma`) for the personal-learning pivot. Those items are **planned**, not implemented; their implementation home is [`../01-foundations/10-personal-learning-companion-development-plan.md`](../01-foundations/10-personal-learning-companion-development-plan.md) (P1–P3). Items 11–14 and 15–24 together are the live part of this document.
+**Second study (2026-08-19), items 15–24 below**, read the AQT Maker / KMS knowledge-graph side of `server-mono` (`apps/aqt-maker/src/pdf-aqt/`, `libs/lxd-engine/`, `libs/mission-engine/`, `libs/database/prisma/schema.prisma`) for the personal-learning pivot. Those items were **implemented** in phases P1–P3 (except the *design* mode of item 23); their home is [`../01-foundations/10-personal-learning-companion-development-plan.md`](../01-foundations/10-personal-learning-companion-development-plan.md) (P1–P3). Items 11–13 are the live part of this document.
 
 ## Weight definition
 
@@ -71,20 +71,20 @@ Each item was scored on two axes; the final tier is **the higher of the two**.
 
 ## Second study — concept-graph and curriculum patterns (2026-08-19)
 
-Scope: how AQT Maker turns a textbook into cells, a semantic graph and teaching sessions, and what of that transfers to "learn one humanities source completely, in parts". Same tiering as above. Status "Planned (P<n>)" refers to the phases of doc 10.
+Scope: how AQT Maker turns a textbook into cells, a semantic graph and teaching sessions, and what of that transfers to "learn one humanities source completely, in parts". Same tiering as above. Status "Done (P<n>)" refers to the phases of doc 10.
 
 | # | Item | Source (server-mono) | Tier | Status / where |
 |---|---|---|---|---|
-| 15 | Chapter-first hierarchy: chapters → per-chapter passes; chapter titles "exactly as printed, do not guess" | `multi-pass-orchestrator.service.ts:423-1366`, `pdf-structure.prompt.ts:2-12` | Medium | Planned (P1, Pass 0–1) — deterministic chapter detection from `heading_path`/TOC; document map partition = chapter |
-| 16 | Formal unit definition + split/merge criteria + "split forbidden" list + banned titles + self-check + `granularityRationale` | `extract-cells.prompt.ts:57-147` | Medium | Planned (P1, `concept_cells/1.0.0`) — humanities version: *assessable* → *traceable* |
-| 17 | Progressive chapter awareness in extraction (accepted titles, remaining budget, tightening line); chapter budget = f(section count) | `extract-cells.prompt.ts:15-31`, `chapter-budget-formula.util.ts` | Light | Planned (P1) |
-| 18 | Deterministic granularity validation: smell titles, Jaccard ≥ 0.85 merge, sole-cell rewrite; chapter and book title registries | `validate-cell-granularity.pass.ts`, `chapter-cell-dedup.util.ts` | Light | Planned (P1, Pass 2.5) |
-| 19 | Consolidate pass `keep \| merge \| remove` to a target "without losing coverage", metadata only | `consolidate-cells.prompt.ts` | Light | Planned (P1, Pass 3) |
-| 20 | Chapter gate: critical vs `needs_review`; every TOC section covered; sampled lexical grounding ≥ 0.15 | `chapter-validation.pass.ts`, `content-grounding.service.ts:41-80` | Light | Planned (P1, Pass 5) |
-| 21 | Typed edges with `weight`, `confidence`, `rationale`, `created_by ai\|user`; graph prompt rules (real edges only, cap `min(2N,60)`, no cycles, no self-loops) | `schema.prisma:357-378`, `cell-graph.prompt.ts:26-64` | Medium | Planned (P1, Pass 4) — **plus** deterministic cycle/orphan checks, which AQT never implemented |
-| 22 | Deterministic session packer: topological readiness + affinity + textbook-order prior; honest `graph_backed`; median for missing minutes; measured warning that the LLM graph is too sparse to sequence alone (46–66 % graph-backed) | `session-planner.service.ts:28-101`, `session.types.ts:35-84`, `session-plan.service.ts` | Medium | Planned (P3, part packer) — owner's fill rule (≥ 0.8 × target) replaces "stop early" |
-| 23 | Two extraction modes: *extraction* (follow the book) vs *design* (restructure, content only from text) | `extract-cells.prompt.ts:151-207` | Light | Planned (P1) — default *extraction*; *design* later |
-| 24 | Per-chapter checkpoint / resume via phase sentinels; forced spread of importance | `aqt-phase.constants.ts`, `cell-enrichment.prompt.ts` | Light | Planned (P1) — checkpoint file per chapter; tier distribution constraint |
+| 15 | Chapter-first hierarchy: chapters → per-chapter passes; chapter titles "exactly as printed, do not guess" | `multi-pass-orchestrator.service.ts:423-1366`, `pdf-structure.prompt.ts:2-12` | Medium | Done (P1, Pass 0–1) — deterministic chapter detection from `heading_path`/TOC; document map partition = chapter |
+| 16 | Formal unit definition + split/merge criteria + "split forbidden" list + banned titles + self-check + `granularityRationale` | `extract-cells.prompt.ts:57-147` | Medium | Done (P1, `concept_cells/1.0.0`) — humanities version: *assessable* → *traceable* |
+| 17 | Progressive chapter awareness in extraction (accepted titles, remaining budget, tightening line); chapter budget = f(section count) | `extract-cells.prompt.ts:15-31`, `chapter-budget-formula.util.ts` | Light | Done (P1) |
+| 18 | Deterministic granularity validation: smell titles, Jaccard ≥ 0.85 merge, sole-cell rewrite; chapter and book title registries | `validate-cell-granularity.pass.ts`, `chapter-cell-dedup.util.ts` | Light | Done (P1, Pass 2.5) |
+| 19 | Consolidate pass `keep \| merge \| remove` to a target "without losing coverage", metadata only | `consolidate-cells.prompt.ts` | Light | Done (P1, Pass 3) |
+| 20 | Chapter gate: critical vs `needs_review`; every TOC section covered; sampled lexical grounding ≥ 0.15 | `chapter-validation.pass.ts`, `content-grounding.service.ts:41-80` | Light | Done (P1, Pass 5) |
+| 21 | Typed edges with `weight`, `confidence`, `rationale`, `created_by ai\|user`; graph prompt rules (real edges only, cap `min(2N,60)`, no cycles, no self-loops) | `schema.prisma:357-378`, `cell-graph.prompt.ts:26-64` | Medium | Done (P1, Pass 4) — **plus** deterministic cycle/orphan checks, which AQT never implemented |
+| 22 | Deterministic session packer: topological readiness + affinity + textbook-order prior; honest `graph_backed`; median for missing minutes; measured warning that the LLM graph is too sparse to sequence alone (46–66 % graph-backed) | `session-planner.service.ts:28-101`, `session.types.ts:35-84`, `session-plan.service.ts` | Medium | Done (P3, part packer) — owner's fill rule (≥ 0.8 × target) replaces "stop early" |
+| 23 | Two extraction modes: *extraction* (follow the book) vs *design* (restructure, content only from text) | `extract-cells.prompt.ts:151-207` | Light | Done (P1) — default *extraction*; *design* later |
+| 24 | Per-chapter checkpoint / resume via phase sentinels; forced spread of importance | `aqt-phase.constants.ts`, `cell-enrichment.prompt.ts` | Light | Done (P1) — checkpoint file per chapter; tier distribution constraint |
 
 ### Not adopted from the second study
 

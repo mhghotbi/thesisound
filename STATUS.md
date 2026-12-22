@@ -1,6 +1,6 @@
 # Thesisound — Current Implementation Status
 
-Last updated: 2026-08-19 (P0.5 grounding hotfix is in the implemented path)
+Last updated: 2026-12-22 (milestone and version lines checked against the code; the dated entries below are records of their day)
 
 The operating procedure is [`docs/06-operations/03-production-sop.md`](docs/06-operations/03-production-sop.md). The `thesisound readiness` command and matching web view re-run stored-input gate logic without model calls. The frozen machine-checkable evaluation is under [`benchmarks/eval/`](benchmarks/eval/); human scoring and the blind NotebookLM comparison remain separate work.
 
@@ -62,8 +62,8 @@ All Gemini text, Google Search, URL Context, TTS, and ASR calls now pass through
 - M6.5 Operator UI: implemented through final audio review with revision navigation
 - M7 Gemini Source Discovery vertical slice: implemented; general crawler, deduplication quality, and authority ranking remain open
 - M8 Full multi-source semantic reconciliation: **retired** — replaced by the doc 10 plan below
-- M9 End-user product UI: **retired** — no end-user product; the owner is the user (doc 10 §1)
-- M10 production persistence, jobs, deployment, and real OTP provider: **retired as a milestone** — revisit only if real use demands it (doc 10 §13)
+- M9 End-user product UI: **retired as a separate UI** — there is one interface for everyone. The product itself is going to the hosted web with accounts for other people (confirmed 2026-08-22, [`PRODUCT.md`](PRODUCT.md)); what a non-owner can do is not decided
+- M10 production persistence, jobs, deployment, and real OTP provider: **open** — needed for the hosted product and not planned yet; the Kavenegar OTP adapter and the SQLite account store exist, a job queue and a deployment do not
 
 ## Personal learning companion plan (doc 10, revision 3.2 — 2026-08-19)
 
@@ -76,7 +76,7 @@ Direction approved in [`docs/01-foundations/10-personal-learning-companion-devel
 - P3 `source_coverage` end to end (derived brief, compression + prerequisite closure, cost estimate, part packer, segment skeleton, per-part planning/script/audio, completion report): **done, checkpoint C-D passed real end to end 2026-08-22** — runbook steps 18–22 are built; see the P3 scope note below on how per-part script/audio was implemented
 - P4 Text delivery (grounded prose lesson): **done** — runbook step 23; see the P4 scope note below
 - P5 Owner UI consolidation: **done** — runbook step 24; see the P5 scope note below
-- P6 Evaluation on one real source + cleanup: not started
+- P6 Evaluation on one real source + cleanup: **in progress** — the two-compression evaluation ran 2026-08-23 (runbook step 25 below); the Simple/Operator consolidation and checkpoint C-F remain
 
 Cross-project course memory is deferred: [`docs/01-foundations/11-course-memory-future-phase.md`](docs/01-foundations/11-course-memory-future-phase.md).
 
@@ -84,13 +84,13 @@ Cross-project course memory is deferred: [`docs/01-foundations/11-course-memory-
 
 Closed in P0.5 (2026-08-19):
 
-- F1 — the active writer is `persian_script_segment/1.3.0`; grounding rules (no outside knowledge, `editorial_only`, qualifications/disagreement, `speaker_dynamic`) are back in the system prompt. `tests/test_script_speaker_balance.py::test_latest_script_prompt_is_1_3_0_and_renders_position` is green.
+- F1 — the active writer is `persian_script_segment/1.4.0` (1.3.0 when this was closed); grounding rules (no outside knowledge, `editorial_only`, qualifications/disagreement, `speaker_dynamic`) are back in the system prompt. `tests/test_script_speaker_balance.py::test_latest_script_prompt_is_1_4_0_and_renders_position` is green.
 - F5 — evidence packs carry reconciled `ClaimRecord`s (`support_status`, qualifications); writer, verifier `1.2.0`, and reviser `1.1.0` receive them as `CLAIMS_JSON`.
 - must-not-be-lost notes appear on the episode page, with unused count in the header.
 
 Closed in P2 (2026-08-19, steps 13–17):
 
-- definitions, distinctions, examples, objections and responses are claims with verbatim excerpts and IDs (`evidence_extraction/2.0.0`);
+- definitions, distinctions and examples are claims with verbatim excerpts and IDs (`evidence_extraction/2.0.0`; the active 2.1.0 no longer has separate `objection` / `response` types);
 - surplus claims on dense blocks set `more_claims_available`, and the dense second pass now reads it together with `EvidenceExtractionPlan.dense_second_pass_block_ids` (populated on `source_coverage` concept-map plans only, so it stays dormant for `focused_question`);
 - the glossary seed (`glossary/1.1.0`) is not Latin-token-only; Persian definition claims and concept-map cells seed terms;
 - flagged must-not-be-lost claims cannot vanish from the plan without a stated omission (`episode_plan/1.3.0`).
@@ -188,7 +188,7 @@ Full narrative, including three more days of intermittent Gemini quota exhaustio
 
 ## What is not yet claimed
 
-The local application is ready for live-path validation, but no claim is made yet about real Persian output quality, URL retrieval completeness, source authority ranking, latency, cost, or reliability. Those require recorded runs with actual providers and real source corpora. Pricing-versioned cost calculation is not implemented yet; the ledger records provider token usage needed to add it later.
+The local application is ready for live-path validation, but no claim is made yet about real Persian output quality, URL retrieval completeness, source authority ranking, latency, cost, or reliability. Those require recorded runs with actual providers and real source corpora. Cost is computed from the versioned price table in `config/model-pricing.toml`; it uses public list prices, and models without a row (Okian, ASR) are reported as unpriced rather than as zero.
 
 Every document map built before prompt version `document_map_merge/1.1.0` is missing its
 cross-partition layer: the merge template's `partitions` placeholder was never substituted, so

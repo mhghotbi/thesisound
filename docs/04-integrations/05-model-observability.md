@@ -150,12 +150,12 @@ Use `ObservabilityLedger.check_workflow_linkage(workflow_run_id)` before treatin
 
 ## Cost rollups
 
-Call-level `cost_micros` / `pricing_version` are filled when `config/model-pricing.toml` has matching rows (left empty by default so unknown never looks like $0). On run finish, `pipeline_runs` stores:
+Call-level `cost_micros` / `pricing_version` are filled when `config/model-pricing.toml` has matching rows (the committed table holds public list prices for the default Gemini models; a model without a row is reported as unpriced, never as $0). On run finish, `pipeline_runs` stores:
 
 - `total_cost_micros` — sum of priced calls only;
 - `priced_call_count` / `unpriced_call_count` — when `unpriced_call_count > 0` and no priced calls, treat cost as **unknown**, not free.
 
-Fill pricing rows for your account, then run `thesisound observability-reprice` if historical calls need recomputation.
+If your account pays other rates, edit the rows, then run `thesisound observability-reprice` if historical calls need recomputation.
 
 ## Cache, review, and quality lineage events
 

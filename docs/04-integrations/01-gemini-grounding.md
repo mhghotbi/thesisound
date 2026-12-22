@@ -22,7 +22,7 @@ Thesisound برای قابلیت‌های وب فعلاً فقط از ابزار
 | `query_planner` | بله | خیر |
 | `source_discovery` | بله | فقط با URL صریح |
 | `source_triage` | خیر | فقط با URL صریح |
-| `glossary` | بله | خیر |
+| `glossary` | خیر | خیر |
 | document map | خیر | خیر |
 | evidence extraction | خیر | خیر |
 | claim reconciliation | خیر | خیر |

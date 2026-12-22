@@ -1,10 +1,10 @@
 # 05 — Spec اولویت‌های کاربر در طرح گفتار: از تأیید تشریفاتی تا مذاکره بر سر ظرفیت
 
-تاریخ: ۲۰۲۶-۰۸-۱۱ · واژگان: [`03-product-language.md`](03-product-language.md) · بستر طراحی: [`02-ui-redesign-spec.md`](02-ui-redesign-spec.md) · پیش‌نیاز داده: [`04-evidence-traceability.md`](04-evidence-traceability.md) §۶.۵
+تاریخ: ۲۰۲۶-۰۸-۱۱ · واژگان: [`03-product-language.md`](../05-ui-redesign/03-product-language.md) · بستر طراحی: [`02-ui-redesign-spec.md`](../05-ui-redesign/02-ui-redesign-spec.md) · پیش‌نیاز داده: [`04-evidence-traceability.md`](04-evidence-traceability.md) §۶.۵
 
 این سند قرارداد پیاده‌سازی است، نه پیشنهاد. هیچ قاعدهٔ دامنهٔ تازه‌ای تعریف نمی‌کند، هیچ gate موجودی را شل نمی‌کند و هیچ تغییری در prompt طرح گفتار نمی‌دهد. دامنهٔ آن یک ورودی تازه به مرحلهٔ اولویت‌بندی، یک وارسی ظرفیت قطعی، و لایهٔ نمایش گیت طرح است.
 
-واژگان تابع [`03-product-language.md`](03-product-language.md) است: **طرح گفتار** (`EpisodePlan`)، **بخش** (`EpisodeSegment`)، **مدعا** (`ClaimRecord`)، **شاهد** (`EvidenceItem`)، **کفایت منابع** (`CoverageReport`)، **کاستی مهم** (`material_gap`)، **آنچه آگاهانه در این گفتار نیامده است** (`deliberately_omitted_claims`).
+واژگان تابع [`03-product-language.md`](../05-ui-redesign/03-product-language.md) است: **طرح گفتار** (`EpisodePlan`)، **بخش** (`EpisodeSegment`)، **مدعا** (`ClaimRecord`)، **شاهد** (`EvidenceItem`)، **کفایت منابع** (`CoverageReport`)، **کاستی مهم** (`material_gap`)، **آنچه آگاهانه در این گفتار نیامده است** (`deliberately_omitted_claims`).
 
 ---
 
@@ -227,7 +227,7 @@ override: Literal["pinned", "dropped"] | None = None
 
 ### ۶.۴. رویدادهای متریک — سنجهٔ تصمیم فاز ۲
 
-افزوده به enum بستهٔ [`product_metrics/events.py`](../../src/thesisound/product_metrics/events.py)، هر کدام با payload تایپ‌دار (D3 در [`r11`](../r11-product-metrics-plan.md)) و بدون هیچ شناسهٔ پرکاردینالیتی — **`claim_id` در payload نمی‌آید** (D12):
+افزوده به enum بستهٔ [`product_metrics/events.py`](../../src/thesisound/product_metrics/events.py)، هر کدام با payload تایپ‌دار (D3 در `r11` (سند حذف‌شده؛ در تاریخچهٔ git)) و بدون هیچ شناسهٔ پرکاردینالیتی — **`claim_id` در payload نمی‌آید** (D12):
 
 | رویداد | کِی | payload |
 |---|---|---|
@@ -293,7 +293,7 @@ check_capacity(priorities, brief, budget) -> CapacityVerdict
 
 ### ۷.۲. نمایش ظرفیت در صفحهٔ طرح
 
-زیر «حکم کفایت منابع»، یک جمله: چند دقیقه از ظرفیت مصرف شده و چقدر باقی است. زبان تابع §۹-۳ در [`03-product-language.md`](03-product-language.md): «کفایت منابع» در حالت ساده، «بسندگی شواهد» در حالت پیشرفته.
+زیر «حکم کفایت منابع»، یک جمله: چند دقیقه از ظرفیت مصرف شده و چقدر باقی است. زبان تابع §۹-۳ در [`03-product-language.md`](../05-ui-redesign/03-product-language.md): «کفایت منابع» در حالت ساده، «بسندگی شواهد» در حالت پیشرفته.
 
 این جمله همان چیزی است که «چرا این مورد نیامد» را برای کاربر معنادار می‌کند: نیامدنِ یک مدعا دیگر یک قضاوت مبهم نیست، یک عدد است.
 
@@ -373,7 +373,7 @@ POST /projects/{id}/episode/priorities
 | F5 `pinned_claim_delivery_rate` | آیا «حتماً بیاور» واقعاً تحویل داده شد؟ | مدعاهای pin‌شدهٔ حاضر در `ScriptTurn.claim_ids` متن نهایی / کل pinها |
 | H7 `plan_rebuild_cost_per_project` | این اهرم چقدر خرج برمی‌دارد؟ | `SUM(model_calls.cost_micros)` با `stage='episode_plan'` تقسیم بر پروژه‌های رسیده به stage ۵ |
 
-E15 هستهٔ ارزیابی این فاز است: همان استدلال E6 در [`r11`](../r11-product-metrics-plan.md) — پرسش هیچ‌وقت «چطور کمتر بلاک کنیم» نیست، «وقتی بلاک می‌کنیم آیا آدم‌ها بیرون می‌آیند» است.
+E15 هستهٔ ارزیابی این فاز است: همان استدلال E6 در `r11` (سند حذف‌شده؛ در تاریخچهٔ git) — پرسش هیچ‌وقت «چطور کمتر بلاک کنیم» نیست، «وقتی بلاک می‌کنیم آیا آدم‌ها بیرون می‌آیند» است.
 
 F5 تنها متریکی است که می‌گوید وعده عمل شده یا نه. اگر پایین باشد، اهرم دروغ می‌گوید و باید متوقف شود — pin شدن یعنی `must_include` و `must_include` یعنی gate تضمینش می‌کند؛ هر شکافی اینجا یک اشکال است، نه یک ترجیح مدل.
 

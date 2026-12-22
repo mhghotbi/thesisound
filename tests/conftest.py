@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import logging
+import os
+import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID
@@ -12,6 +14,15 @@ from thesisound.config import Settings
 from thesisound.observability import ObservabilityLedger
 from thesisound.services import evidence_extractor
 from thesisound.tracing import EventRecord, SpanRecord, Tracer
+
+# Importing ``thesisound.web.app`` builds the real app, which marks interrupted runs
+# as failed and saves them. This has to happen before any test module is collected,
+# so a fixture is too late: without it, running the tests edits the real projects.
+_TEST_STORAGE = tempfile.TemporaryDirectory(
+    prefix="thesisound-tests-", ignore_cleanup_errors=True
+)
+os.environ["THESISOUND_WORKSPACE_ROOT"] = str(Path(_TEST_STORAGE.name) / "workspaces")
+os.environ["THESISOUND_INGESTION_ARTIFACT_ROOT"] = str(Path(_TEST_STORAGE.name) / "ingestion")
 
 
 @pytest.fixture(autouse=True)

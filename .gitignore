@@ -35,7 +35,7 @@ benchmarks/persian_ocr/runtime/
 
 benchmarks/eval/runtime/
 
-# Design tooling (impeccable / taste redesign skill)
+# Design tooling (impeccable)
 .agents/skills/impeccable/node_modules/
 .impeccable/
 

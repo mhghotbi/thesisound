@@ -116,7 +116,7 @@
 ## Stage K — Evidence extractor · bounded model transform، قابل parallel شدن
 
 **واحد اجرا:** یک argument unit یا section کوچک، نه chunk تصادفی. (سند ۱۰، `source_coverage`) فقط بلاک‌های سلول‌های در دامنه، با عمق `extended`.
-**خروجی:** (سند ۱۰، استخراج ۲.۰ — `evidence_extraction/2.0.0`) **یک انبارهٔ واحد**: هر قلم یک claim با excerpt و `claim_type` از جمله `definition / distinction / example / objection / response`؛ `must_not_be_lost: bool` روی claim؛ `term`/`contrast` ساختاری؛ `more_claims_available` برای گذر دوم روی بلاک‌های متراکم. فهرست‌های جداگانهٔ تعریف/تمایز/مثال/اعتراض/پاسخ حذف می‌شوند.
+**خروجی:** (سند ۱۰، استخراج ۲.۰ — فعال: `evidence_extraction/2.1.0`) **یک انبارهٔ واحد**: هر قلم یک claim با excerpt و `claim_type` از جمله `definition / distinction / example` (از ۲.۱.۰ نوع جداگانهٔ `objection / response` وجود ندارد)؛ `must_not_be_lost: bool` روی claim؛ `term`/`contrast` ساختاری؛ `more_claims_available` برای گذر دوم روی بلاک‌های متراکم. فهرست‌های جداگانهٔ تعریف/تمایز/مثال/اعتراض/پاسخ حذف می‌شوند.
 **gate:** excerpt باید substring یا match نرمال‌شدهٔ متن ورودی باشد · locator باید متعلق به همان block باشد · confidence پایین حذف نمی‌شود بلکه flag می‌شود · inference از direct support جداست · (سند ۱۰) `excerpt_char_coverage` هر بلاک ثبت و بلاک‌های tier-1 با پوشش < ۰٫۳۵ در گزارش به‌عنوان `thin_extraction` می‌آیند.
 **validation قطعی پس از مدل:** تطابق excerpt، وجود block ID، محدودهٔ locator، تشخیص claim تکراری، (سند ۱۰) میدان‌های الزامی هر نوع (`definition` → `term`، `distinction` → `contrast`).
 
@@ -166,7 +166,7 @@
 **ورودی فقط:** یک segment plan، evidence pack همان segment (با `ClaimRecord`ها)، glossary، دنبالهٔ کوتاه segment قبل، قرارداد سبک، (سند ۱۰) `known_concepts` و موقعیت بخش.
 **خروجی:** turnهای فارسی به‌همراه claim IDs.
 **ممنوع:** دانش خارج از evidence pack · مثال ساختگی بدون `editorial_only` · نقل‌قول جعلی · filler · تکرار حرف گویندهٔ قبلی · شوخی رادیویی · ترجمه‌زدگی · نسبت‌دادن یک تفسیر به خود نویسنده · (سند ۱۰، `persian_script_segment/1.3.0`) **عدد، تاریخ، نام، مکان، تشبیه یا مقایسه‌ای که در pack نیست** — تشبیهِ لازم فقط در turn ویرایشی و بدون گزارهٔ واقعی · گفتن claim با `support_status` uncertain/contested بدون قید آن · اشاره به مفاهیم حذف‌شده با فشردگی به‌عنوان «گفته‌شده».
-**وضع فعلی:** نسخهٔ فعال امروز `1.3.0` است؛ قرارداد grounding و dynamics در system prompt برگشته (P0.5).
+**وضع فعلی:** نسخهٔ فعال `1.4.0` است؛ قرارداد grounding و dynamics در system prompt از `1.3.0` برگشته (P0.5).
 **retry:** schema failure → یک retry · evidence failure → revise فقط turnهای مشخص · style failure → یک بازنویسی سبک بدون تغییر claim IDs · بیش از ۳ attempt → human review.
 
 ## Stage Q′ — Prose lesson writer · bounded model transform (سند ۱۰، P4)

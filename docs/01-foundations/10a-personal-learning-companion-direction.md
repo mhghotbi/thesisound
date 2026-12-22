@@ -45,7 +45,9 @@ create project → upload / URL source(s)
 
 ### A1.3 Explicit non-goals
 
-Educational-platform features; multi-user, public product, billing, Simple-Mode polish; any cross-project memory (doc 11); vector memory; a chatbot; a separate pipeline per intent; hard-coding the owner's topic into prompts.
+Educational-platform features; billing, Simple-Mode polish; any cross-project memory (doc 11); vector memory; a chatbot; a separate pipeline per intent; hard-coding the owner's topic into prompts.
+
+This list originally included "multi-user, public product". The owner reversed that on 2026-08-22: the product is going to the hosted web with accounts for other people ([`PRODUCT.md`](../../PRODUCT.md)).
 
 ---
 

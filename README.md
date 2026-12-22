@@ -259,9 +259,11 @@ workspaces/<project-id>/
 - M6 TTS, ASR, and Audio QA: implemented in code
 - M6.5 Local Operator UI: implemented through final audio review
 - M7 Gemini Source Discovery vertical slice: implemented; general crawler and authority ranking remain open
-- M8 Full cross-source semantic reconciliation: not implemented
-- M9 General end-user product UI: not implemented
-- M10 Production persistence, jobs, deployment, and real OTP: not implemented
+- M8 Full cross-source semantic reconciliation: retired, replaced by the learning-companion phases P0–P6
+- M9 Separate end-user UI: retired; one interface serves every account
+- M10 Production persistence, jobs and deployment: open; an OTP SMS adapter (Kavenegar) exists
+
+Current phase status is in [`STATUS.md`](STATUS.md).
 
 ## چیزی که هنوز اثبات نشده است
 

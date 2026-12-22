@@ -56,7 +56,7 @@ Three layers. Layer A restores readability, layer B stops one bad file from eras
 
 ### 2.1 Layer A — versioned upgrade in the read path
 
-**Where.** A new pure module `src/thesisound/services/evidence_artifact_upgrade.py`. Not in `readiness.py`: readiness is one of several readers, and [`claim_reconciler.py:68`](../../src/thesisound/services/claim_reconciler.py:68) consumes the same records. Patching the gate would leave the pipeline broken.
+**Where.** A new pure module `src/thesisound/services/evidence_artifact_upgrade.py`. Not in `readiness.py`: readiness is one of several readers, and [`claim_reconciler.py`](../../src/thesisound/services/claim_reconciler.py) consumes the same records. Patching the gate would leave the pipeline broken.
 
 **Contract.**
 
@@ -82,7 +82,7 @@ Rules, applied only when the field's items are not already record-shaped:
 3. Never overwrite a value that is already present.
 4. Never fabricate a locator when the block cannot be resolved — raise instead, so §2.2 can report the artifact by name.
 
-**Versioning.** Add `schema_version: int = 1` to `BlockEvidenceExtraction`. Absent means 1 (the drifted generation); the writer emits `CURRENT_EXTRACTION_SCHEMA_VERSION`. The upgrade function dispatches on it, so the next change adds a branch rather than another shape sniff. The repo already carries additive-default precedent ([`source_analysis.py:81`](../../src/thesisound/source_analysis.py:81), "Defaulted so plans written before R5 still load"); defaults are insufficient here because the item **shape** changed, not the field set.
+**Versioning.** Add `schema_version: int = 1` to `BlockEvidenceExtraction`. Absent means 1 (the drifted generation); the writer emits `CURRENT_EXTRACTION_SCHEMA_VERSION`. The upgrade function dispatches on it, so the next change adds a branch rather than another shape sniff. The repo already carries additive-default precedent ([`source_analysis.py:84`](../../src/thesisound/source_analysis.py#L84), "Defaulted so plans written before R5 still load"); defaults are insufficient here because the item **shape** changed, not the field set.
 
 **Call sites.** Both `load_block_extractions` and `load_extractions` in [`source_artifact_store.py`](../../src/thesisound/services/source_artifact_store.py). Both need the block locators, so both take a new required keyword `block_locators: Mapping[str, Locator]`. Making it required rather than optional forces every call site to be reviewed once, at compile time, instead of silently keeping the old behaviour.
 
@@ -90,7 +90,7 @@ Rules, applied only when the field's items are not already record-shaped:
 
 ### 2.2 Layer B — per-artifact degradation in readiness
 
-Today the `try` in [`readiness.py:261`](../../src/thesisound/services/readiness.py:261) wraps the whole source loop, and its `except` at [`:354`](../../src/thesisound/services/readiness.py:354) sets **both** `evidence-validation` and `evidence-retention` to `unknown` for **all** sources. One unreadable file therefore erases the verdict for every other source and both gates. Pydantic's `ValidationError` subclasses `ValueError`, so this path is what the drift actually takes.
+Today the `try` in [`readiness.py:261`](../../src/thesisound/services/readiness.py#L261) wraps the whole source loop, and its `except` at [`:354`](../../src/thesisound/services/readiness.py#L354) sets **both** `evidence-validation` and `evidence-retention` to `unknown` for **all** sources. One unreadable file therefore erases the verdict for every other source and both gates. Pydantic's `ValidationError` subclasses `ValueError`, so this path is what the drift actually takes.
 
 Required behaviour:
 
@@ -103,7 +103,7 @@ Required behaviour:
 
 `unknown` currently means both "this artifact is from an older schema" and "this evidence may be wrong". An operator cannot tell them apart, which is why the audit could not distinguish an infrastructure fault from a quality fault.
 
-Add `reason: Literal["schema", "io", "contract"] | None` to `GateResult` in [`readiness.py:33`](../../src/thesisound/services/readiness.py:33):
+Add `reason: Literal["schema", "io", "contract"] | None` to `GateResult` in [`readiness.py:33`](../../src/thesisound/services/readiness.py#L33):
 
 - `schema` — the payload is a known older generation. Recoverable; the fix is §2.4.
 - `io` — the file is missing, truncated, or unreadable at the filesystem level.

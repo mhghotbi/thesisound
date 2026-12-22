@@ -274,6 +274,9 @@ class AudioBuildRunService:
                 project = None
             if project is not None and project.state == ProjectState.COMPLETE:
                 if self._has_verified_artifacts(run.project_id, run.verified_script_hash):
+                    if run.status == "succeeded":
+                        # Saving it again would replace the real finish time.
+                        continue
                     self._mark_succeeded(run)
                 else:
                     run.status = "failed"

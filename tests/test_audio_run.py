@@ -114,6 +114,17 @@ def test_audio_run_succeeds_and_preserves_attempt_history(tmp_path: Path) -> Non
     ]
 
 
+def test_restart_keeps_the_finish_time_of_a_completed_run(tmp_path: Path) -> None:
+    _, project, service, _, _ = _service(tmp_path)
+    service.queue(project.project_id)
+    completed = service.run(project.project_id)
+
+    recovered = service.recover_interrupted_runs()
+
+    assert recovered == []
+    assert service.run_store.load(project.project_id) == completed
+
+
 def test_queued_run_interrupted_before_audio_transition_becomes_retryable(
     tmp_path: Path,
 ) -> None:

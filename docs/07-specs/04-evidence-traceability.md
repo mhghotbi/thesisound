@@ -1,10 +1,10 @@
 # 04 — Spec ردیابی شاهد: از گفته تا نشانی در منبع
 
-تاریخ: ۲۰۲۶-۰۸-۱۱ · واژگان: [`03-product-language.md`](03-product-language.md) · بستر طراحی: [`02-ui-redesign-spec.md`](02-ui-redesign-spec.md)
+تاریخ: ۲۰۲۶-۰۸-۱۱ · واژگان: [`03-product-language.md`](../05-ui-redesign/03-product-language.md) · بستر طراحی: [`02-ui-redesign-spec.md`](../05-ui-redesign/02-ui-redesign-spec.md)
 
 این سند قرارداد پیاده‌سازی است، نه پیشنهاد. هیچ قاعدهٔ domain جدیدی تعریف نمی‌کند و هیچ تغییری در prompt استخراج شاهد یا منطق سازگارسازی مدعاها نمی‌دهد. دامنهٔ آن لایهٔ نمایش، وارسی ساختاری و دو مسیر داده‌ای تازه است.
 
-واژگان این سند تابع [`03-product-language.md`](03-product-language.md) است: **مدعا** (`ClaimRecord`)، **شاهد** (`EvidenceItem`)، **عبارت شاهد** (supporting excerpt)، **نشانی در منبع** (`Locator`)، **پاره‌متن** (`SourceDocumentBlock`، فقط حالت پیشرفته)، **شاهد صریح / شاهد استنباطی** (`direct` / `inferential`).
+واژگان این سند تابع [`03-product-language.md`](../05-ui-redesign/03-product-language.md) است: **مدعا** (`ClaimRecord`)، **شاهد** (`EvidenceItem`)، **عبارت شاهد** (supporting excerpt)، **نشانی در منبع** (`Locator`)، **پاره‌متن** (`SourceDocumentBlock`، فقط حالت پیشرفته)، **شاهد صریح / شاهد استنباطی** (`direct` / `inferential`).
 
 ---
 

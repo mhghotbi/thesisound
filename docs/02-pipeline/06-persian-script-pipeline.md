@@ -5,9 +5,9 @@
 این subsystem از Episode Plan تأییدشده و Segment Evidence Pack یک سناریوی فارسی قابل شنیدن می‌سازد. هدف صرفاً تولید متن روان نیست؛ هر turn محتوایی باید به claim و evidence معتبر متصل باشد و پیش از ورود به TTS از کنترل قطعی و verifier مستقل عبور کند.
 
 > **بازنگری ۲۰۲۶-۰۸-۱۹ ([سند ۱۰](../01-foundations/10-personal-learning-companion-development-plan.md) §7، §8 F1/F5/F11، C1/C5/C7، ضمیمهٔ A.1/A.5/A.11):**
-> - **پیاده‌شده در P0.5:** نسخهٔ فعال نویسنده `persian_script_segment/1.3.0` است (لحن 1.2.0 + قرارداد grounding و dynamics؛ «عدد/تاریخ/نام/مکان/تشبیه خارج از pack ممنوع؛ تشبیه فقط در turn ویرایشی»). pack حامل `ClaimRecord`هاست. چک قطعی `unsupported_specifics` در `script_checks` فعال است. `script_verifier/1.2.0` و `script_reviser/1.1.0` لجر ادعا را می‌بینند.
+> - **پیاده‌شده در P0.5:** نسخهٔ نویسنده `persian_script_segment/1.3.0` شد (فعال امروز `1.4.0`؛ لحن 1.2.0 + قرارداد grounding و dynamics؛ «عدد/تاریخ/نام/مکان/تشبیه خارج از pack ممنوع؛ تشبیه فقط در turn ویرایشی»). pack حامل `ClaimRecord`هاست. چک قطعی `unsupported_specifics` در `script_checks` فعال است. `script_verifier/1.2.0` و `script_reviser/1.1.0` لجر ادعا را می‌بینند.
 > - **پیاده‌شده در گام ۱۳–۱۶ (P2):** glossary فعال `glossary/1.1.0` است (seed قطعی از claimهای `definition` و سلول‌های مفهومی وقتی نقشه هست؛ `needs_model` دیگر فقط به توکن لاتین وابسته نیست). verifier همان ۱.۲.۰ است با `PLAN_MUST_INCLUDE_JSON` پرشده از طرح.
-> - **برنامه‌ریزی‌شده (P3/P4):** script و audio به‌ازای هر بخش (`script/parts/<n>/`, `audio/parts/<n>/`)؛ تحویل متنی با `persian_lesson_prose/1.0.0` روی همان plan/pack/verifier و گذار `SCRIPT_VERIFIED → COMPLETE` برای `delivery == text`.
+> - **پیاده‌شده در P3/P4:** خروجی script و audio به‌ازای هر بخش — نگارش و راستی‌آزمایی یک‌بار روی کل بخش‌ها اجرا و سپس نتیجه برش داده می‌شود (`script/parts/<n>/`, `audio/parts/<n>/`)؛ تحویل متنی با `persian_lesson_prose/1.0.0` روی همان plan/pack/verifier و گذار `SCRIPT_VERIFIED → COMPLETE` برای `delivery == text`.
 
 ## جریان
 

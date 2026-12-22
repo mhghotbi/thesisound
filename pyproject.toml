@@ -54,7 +54,7 @@ constraint-dependencies = [
 ]
 
 [project.scripts]
-thesisound = "thesisound.cli_with_audio:app"
+thesisound = "thesisound.cli_with_audio:main"
 thesisound-web = "thesisound.web.app:main"
 
 [tool.hatch.build.targets.wheel]

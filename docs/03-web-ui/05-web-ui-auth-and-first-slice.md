@@ -45,14 +45,12 @@ Startup در محیط `production` در این حالت fail می‌شود. prod
 
 ## OTP Port
 
-لایه وب به `OtpSenderPort` وابسته است. Adapter فعلی `NullOtpSender` است و delivery واقعی انجام نمی‌دهد.
-
-Adapter پیامک آینده باید بدون تغییر routeها جایگزین شود:
+لایه وب به `OtpSenderPort` وابسته است. وقتی `KAVENEGAR_API_KEY` و `KAVENEGAR_TEMPLATE_NAME` هر دو تنظیم باشند `KavenegarOtpSender` پیامک واقعی می‌فرستد؛ وگرنه `NullOtpSender` استفاده می‌شود که چیزی ارسال نمی‌کند:
 
 ```text
 OtpSenderPort
 ├── NullOtpSender          development
-└── SmsProviderAdapter     production
+└── KavenegarOtpSender     production
 ```
 
 Challenge store فعلی in-memory است و برای یک process محلی مناسب است. پیش از deployment چند-worker باید به storage مشترک با rate limiting منتقل شود.

@@ -1,3 +1,6 @@
+import io
+import sys
+
 from thesisound.accounts_cli import register_accounts_commands
 from thesisound.audio_cli import register_audio_commands
 from thesisound.cli import app
@@ -23,3 +26,12 @@ register_eval_command(app)
 
 register_safety_commands(app)
 apply_command_safety(app)
+
+
+def main() -> None:
+    # Windows gives redirected output a legacy code page that has no Persian letters
+    # or arrows, so piping a command would crash. A real console is already UTF-8.
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper) and not stream.isatty():
+            stream.reconfigure(encoding="utf-8")
+    app()

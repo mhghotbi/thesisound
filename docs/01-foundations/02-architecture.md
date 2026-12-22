@@ -40,7 +40,7 @@ Deterministic code -> Model transform -> Schema validation -> Quality gate
 | ۱۴ | Audio QA | ASR + diff + retry هدفمند |
 | ۱۵ | Final package | audio، transcript، source map |
 
-برای نیت `source_coverage` (برنامه‌ریزی‌شده، سند ۱۰ §6) بین ۶ و ۷ سه مرحله اضافه می‌شود — تشخیص فصل (deterministic)، سلول‌های مفهومی و یال‌ها (model transform + gate)، و پس از ۸ بسته‌بند بخش‌ها (deterministic)؛ مراحل ۹ تا ۱۴ برای هر بخش تکرار می‌شوند؛ ۱۱ می‌تواند به‌جای گفت‌وگو درس متنی بسازد.
+برای نیت `source_coverage` (سند ۱۰ §6) بین ۶ و ۷ سه مرحله اضافه می‌شود — تشخیص فصل (deterministic)، سلول‌های مفهومی و یال‌ها (model transform + gate)، و پس از ۸ بسته‌بند بخش‌ها (deterministic)؛ مراحل ۹ تا ۱۴ برای هر بخش تکرار می‌شوند؛ ۱۱ می‌تواند به‌جای گفت‌وگو درس متنی بسازد.
 
 ## لایه‌ها
 
@@ -85,7 +85,8 @@ class ArtifactStorePort(Protocol):
 |---|---|---|
 | مدل متن | Gemini، Okian | `adapters/models/` |
 | جست‌وجوی وب | Gemini Google Search grounding | `adapters/search/gemini.py` |
-| TTS/ASR | Gemini | `adapters/audio/gemini.py` |
+| TTS | Gemini؛ OpenAI به‌عنوان جایگزین وقتی کلیدهای Gemini تمام شوند | `adapters/audio/gemini.py`، `adapters/audio/openai.py` |
+| ASR | Gemini (پیش‌فرض خاموش) | `adapters/audio/gemini.py` |
 | parser | Docling، MinerU، EPUB، OCR محلی، native | `adapters/parsers/` |
 | SMS (OTP) | Kavenegar | `adapters/sms/` |
 | artifact store | filesystem محلی | `workspaces/` |
@@ -96,7 +97,7 @@ class ArtifactStorePort(Protocol):
 
 ### ۵. Interface
 
-CLI ← اکنون · web UI محلی ← اکنون · hosted private UI ← بعداً.
+CLI ← اکنون · web UI محلی ← اکنون · وب میزبانی‌شده با حساب برای افراد دیگر ← بعداً.
 
 ## Artifact-first workflow
 
@@ -105,32 +106,20 @@ CLI ← اکنون · web UI محلی ← اکنون · hosted private UI ← ب
 ```text
 workspaces/<project-id>/
 ├── project.json
-├── inputs/{original,hashes.json}
-├── 01-brief/{brief.json,run.json}
-├── 02-sources/{queries,candidates,decisions,selected-manifest}.json
-├── 03-corpus/<source-id>/{parsed.json,blocks.jsonl} + parse-report.json
-├── 04-evidence/{section-cards.jsonl,evidence.jsonl,claims.json,coverage.json}
-├── 05-episode/{plan,glossary,script-draft,verification}.json
-├── 06-audio/{segments/,asr/,audio-qa.json,final.wav}
-└── manifest.json
+├── *-run.json                    آخرین run هر مرحله (corpus، episode، script، audio)
+├── uploads/<source-id>/
+├── sources/<source-id>/          parse، blockها، document map، شواهد، claim ledger
+├── episode/                      پوشش، بودجه، طرح، evidence packها، report.json
+├── script/                       glossary، draft، checks، verification، parts/<n>/
+├── audio/                        chunkها، segmentها، QA، parts/<n>/، final.wav
+├── model-runs/<run-id>/          درخواست، رکورد و خروجی هر فراخوانی مدل
+├── runs/                         تاریخچهٔ runها
+└── archive/revisions/            خروجی‌هایی که rewind کنار گذاشته
 ```
 
-هر `run.json` حداقل این‌ها را نگه می‌دارد — بدون آن‌ها بهبود prompt بر اساس حدس است:
+فهرست کامل‌تر فایل‌ها در [`README.md`](../../README.md) است.
 
-```json
-{
-  "stage": "persian_script",
-  "prompt_version": "05-persian-script@1",
-  "model": "configured-model-id",
-  "input_artifact_hashes": [],
-  "started_at": "",
-  "finished_at": "",
-  "attempt": 1,
-  "status": "passed",
-  "usage": {},
-  "warnings": []
-}
-```
+`model-runs/<run-id>/record.json` نسخهٔ prompt، مدل، hash ورودی، attempt، وضعیت و usage را نگه می‌دارد — بدون آن‌ها بهبود prompt بر اساس حدس است.
 
 ## State machine
 
@@ -143,7 +132,7 @@ DRAFT → BRIEF_READY → SOURCES_COLLECTING → SOURCE_SELECTION_REQUIRED
 
 هر مرحله می‌تواند به `FAILED_RETRYABLE` یا در خطای غیرقابل‌اصلاح به `FAILED_PERMANENT` برود. **تغییر state فقط پس از ثبت artifact معتبر انجام می‌شود.**
 
-## تغییرات معماری برنامه‌ریزی‌شده (سند ۱۰، بازنگری ۳.۱ — ۲۰۲۶-۰۸-۱۹)
+## تغییرات معماری سند ۱۰ (بازنگری ۳.۱ — ۲۰۲۶-۰۸-۱۹؛ پیاده‌شده در P1–P5)
 
 اصل طراحی، لایه‌ها، portها و artifact-first بودن **تغییر نمی‌کنند**. آنچه اضافه می‌شود لایه‌ای بالای خط شواهد است و همهٔ تغییرات افزایشی‌اند؛ هیچ stage حذف یا دور زده نمی‌شود. فهرست دقیق در [`10-personal-learning-companion-development-plan.md`](10-personal-learning-companion-development-plan.md) §5، §6 و §9.
 

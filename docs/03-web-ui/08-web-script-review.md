@@ -93,4 +93,4 @@ runهای `queued/running` به failure صریح تبدیل می‌شوند، م
 
 ## مرز بعدی
 
-گام بعدی باید `SCRIPT_VERIFIED → AUDIO_GENERATING` باشد و شامل voice selection، chunking، TTS run persistence، audio assembly و QA واقعی صدا شود.
+مرحلهٔ بعد، `SCRIPT_VERIFIED → AUDIO_GENERATING`، پیاده شده و در [`09-audio-vertical-slice.md`](09-audio-vertical-slice.md) توضیح داده شده است.

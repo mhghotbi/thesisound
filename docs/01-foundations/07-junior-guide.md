@@ -20,7 +20,7 @@ async def make_podcast(file):
 ## راه‌اندازی
 
 ```bash
-uv sync --extra dev
+uv sync --extra dev --extra web-ui --extra gemini
 cp .env.example .env
 uv run pytest
 uv run ruff check .
@@ -46,7 +46,7 @@ prompts/               promptها به‌صورت فایل نسخه‌دار
 workspaces/            artifactهای هر پروژه
 ```
 
-(سند ۱۰، برنامه‌ریزی‌شده) ماژول‌های جدید کنار همین‌ها: `concepts.py` (سلول/یال/نقشهٔ مفهومی)، `services/concept_map_builder.py`، `services/concept_map_cache.py`، `services/concept_map_overlay.py`، `services/part_packer.py`، `services/segment_skeleton.py`، `services/cost_estimate.py`، `services/lesson_report.py`، `web/concept_routes.py`؛ promptهای `concept_cells`، `concept_cells_consolidate`، `concept_edges`، `persian_lesson_prose` و نسخه‌های جدید promptهای موجود (ضمیمهٔ A در [`10b`](10b-personal-learning-companion-design.md)). قبل از دست زدن به استخراج شواهد یا نویسندهٔ سناریو، `10b` B5 را بخوانید.
+ماژول‌های سند ۱۰ (پیاده‌شده) کنار همین‌ها: `concepts.py` (سلول/یال/نقشهٔ مفهومی)، `services/concept_map_builder.py`، `services/concept_map_cache.py`، `services/concept_map_overlay.py`، `services/part_packer.py`، `services/segment_skeleton.py`، `services/cost_estimate.py`، `services/lesson_report.py`، `web/concept_routes.py`؛ promptهای `concept_cells`، `concept_cells_consolidate`، `concept_edges`، `persian_lesson_prose` و نسخه‌های جدید promptهای موجود (ضمیمهٔ A در [`10b`](10b-personal-learning-companion-design.md)). قبل از دست زدن به استخراج شواهد یا نویسندهٔ سناریو، `10b` B5 را بخوانید.
 
 ## کار از روی 10x (برای ایجنت پیاده‌ساز)
 

@@ -87,17 +87,17 @@ The two lesson intents below are the functional core; the non-negotiable rules f
 ## Two lesson intents (one pipeline)
 
 - **`focused_question`** — a Research Brief with a central question and 2–5 learning objectives, one episode. This is today's behaviour and stays unchanged.
-- **`source_coverage`** *(planned, doc 10 P1–P3)* — the whole source or chosen chapters; the owner sets compression (`concise | standard | full`), episode length (a packing reference such as 20 minutes, not a cap on the project), delivery (`audio | text | both`) and optional known concepts to skip. The system builds a chapter-first concept map, extracts evidence over the in-scope concepts, packs them into parts no longer than the episode length and close to it, and produces one verified lesson per part with a completion report.
+- **`source_coverage`** — the whole source or chosen chapters; the owner sets compression (`concise | standard | full`), episode length (a packing reference such as 20 minutes, not a cap on the project), delivery (`audio | text | both`) and optional known concepts to skip. The system builds a chapter-first concept map, extracts evidence over the in-scope concepts, packs them into parts no longer than the episode length and close to it, and produces one verified lesson per part with a completion report.
 
 ## Non-negotiable product rules
 
 - The Research Brief (or, for `source_coverage`, the derived brief and scope) is explicitly confirmed.
 - The corpus is explicitly confirmed.
 - A blocking source-quality failure cannot be silently accepted.
-- For `focused_question`, insufficient coverage blocks script generation. For `source_coverage` *(planned)*, coverage is measured per concept cell and reported; a cell with no evidence is carried into the report, never hidden.
+- For `focused_question`, insufficient coverage blocks script generation. For `source_coverage`, coverage is measured per concept cell and reported; a cell with no evidence is carried into the report, never hidden.
 - Progress is based on real stages or known units, not invented percentages; `graph_backed`, "not covered", "omitted by compression" and part minutes vs target are computed, never authored.
 - Editing upstream inputs (including scope, compression or episode length after planning) marks affected downstream outputs stale.
-- Every substantive statement remains traceable to evidence and source location; definitions, distinctions, objections, responses and examples are audited claims like any other *(planned, extraction 2.0)*.
+- Every substantive statement remains traceable to evidence and source location; definitions, distinctions and examples are audited claims like any other.
 - Nothing but current-project evidence supports a claim: known concepts, concept maps and course notes are scoping hints, never evidence.
 - No memory is carried between projects; caches are content-addressed and describe sources, not the learner (cross-project memory is a deferred future phase, doc 11).
 - The owner's current course vocabulary is data, never part of a global prompt.

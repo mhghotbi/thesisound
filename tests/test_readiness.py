@@ -10,6 +10,7 @@ from thesisound.cli_with_audio import app
 from thesisound.domain import (
     EpisodePlan,
     EpisodeSegment,
+    LessonIntent,
     Locator,
     Project,
     ProjectState,
@@ -134,6 +135,34 @@ def test_raising_duration_after_audit_blocks_coverage(tmp_path: Path) -> None:
     )
 
     assert result.status == "blocked"
+
+
+def test_source_coverage_is_not_blocked_by_the_duration_rule(tmp_path: Path) -> None:
+    root = tmp_path / "workspaces"
+    project = _project()
+    workspace = WorkspaceStore(root)
+    workspace.save_project(project)
+    EpisodeArtifactStore(root).save_coverage(
+        CoverageReport(
+            project_id=project.project_id,
+            central_question_status="well_covered",
+            max_supported_minutes=10,
+            recommendation="continue",
+            recommendation_reason="Enough for ten minutes.",
+            can_plan_episode=True,
+            model_run_id=uuid4(),
+        )
+    )
+    project.brief.target_duration_minutes = 20
+    project.lesson_intent = LessonIntent.SOURCE_COVERAGE
+    workspace.save_project(project)
+
+    result = _result(
+        project_readiness(project_id=project.project_id, workspace_root=root),
+        "coverage-duration",
+    )
+
+    assert result.status == "pass"
 
 
 def test_corrupt_artifact_yields_unknown_not_a_crash(tmp_path: Path) -> None:

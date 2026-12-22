@@ -10,7 +10,7 @@ Skip the document-map model call when the map provably cannot change the extract
 
 ## 2. What the map is actually for
 
-`DocumentMap` has exactly one consumer: [`episode_preparation_service.py:535`](../../src/thesisound/services/episode_preparation_service.py:535) passes it to `plan_evidence_extraction`. Inside [`analysis_profile.py:150`](../../src/thesisound/services/analysis_profile.py:150) it does two things and nothing else:
+`DocumentMap` has exactly one consumer: [`episode_preparation_service.py:747`](../../src/thesisound/services/episode_preparation_service.py#L747) passes it to `plan_evidence_extraction`. Inside [`analysis_profile.py:230`](../../src/thesisound/services/analysis_profile.py#L230) it does two things and nothing else:
 
 1. **Ranking** — `section_by_block` feeds `_block_score`, which orders blocks for selection.
 2. **Seeding** — sections with `required_for_global_understanding` become guaranteed seeds under a 60% sub-budget (`_REQUIRED_SEED_BUDGET_SHARE`).
@@ -74,7 +74,7 @@ Mark the artifact's provenance as deterministic rather than model-generated, so 
 
 ### 4.3 Observability
 
-The stage already emits cache lookups with `avoided_calls` ([`source_analysis_service.py:154`](../../src/thesisound/services/source_analysis_service.py:154)). Emit the skip on the same channel with a distinct reason so saved calls from *skipping* are not confused with saved calls from *cache hits*. Without this the cost story becomes unreadable, which is the failure the audit already names about the current ledger.
+The stage already emits cache lookups with `avoided_calls` ([`source_analysis_service.py:166`](../../src/thesisound/services/source_analysis_service.py#L166)). Emit the skip on the same channel with a distinct reason so saved calls from *skipping* are not confused with saved calls from *cache hits*. Without this the cost story becomes unreadable, which is the failure the audit already names about the current ledger.
 
 ### 4.4 The tunable is deliberately not shipped
 

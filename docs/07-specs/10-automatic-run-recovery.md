@@ -42,7 +42,7 @@ Three blind whole-pipeline retries can therefore cost many minutes. Recovery mus
 
 ### D1 — Retry inside the run, not via the user
 
-[`script_run.py:265`](../../src/thesisound/services/script_run.py:265) catches every exception, marks the project failed and returns. Insert a bounded automatic retry loop before that terminal path. The run executes in a `BackgroundTasks` callback, so the loop needs no new request and the existing `run.stage` progress reporting keeps working.
+[`script_run.py:346`](../../src/thesisound/services/script_run.py#L346) catches every exception, marks the project failed and returns. Insert a bounded automatic retry loop before that terminal path. The run executes in a `BackgroundTasks` callback, so the loop needs no new request and the existing `run.stage` progress reporting keeps working.
 
 `_new_run` / `retry()` stay as they are; the manual control remains for the cases that survive automatic recovery.
 
@@ -61,7 +61,7 @@ Retrying a structural failure is pure waste: it burns the retry budget and delay
 
 ### D3 — Scope invalidation to the failed stage
 
-`run.stage` already records the stage in flight ([`script_run.py:397`](../../src/thesisound/services/script_run.py:397)). The pipeline stages are ordered and each owns known artifacts:
+`run.stage` already records the stage in flight ([`script_run.py:627`](../../src/thesisound/services/script_run.py#L627)). The pipeline stages are ordered and each owns known artifacts:
 
 | Order | Stage | Artifacts invalidated on failure at or before this stage |
 |---|---|---|
@@ -73,7 +73,7 @@ Retrying a structural failure is pure waste: it burns the retry budget and delay
 | 6 | `checking_revision` | `checks-revised.json` and below |
 | 7 | `verifying_revision` | `verification-revised.json`, `revision-decision.json` |
 
-Invalidate **from the failed stage downward only**. The expensive upstream work — glossary, and per-segment drafts that cost one model call each — survives, which is what keeps automatic retry affordable. `clear_pipeline_artifacts` ([`script_artifact_store.py:42`](../../src/thesisound/services/script_artifact_store.py:42)) wipes everything and is the wrong tool here; a stage-scoped counterpart is needed.
+Invalidate **from the failed stage downward only**. The expensive upstream work — glossary, and per-segment drafts that cost one model call each — survives, which is what keeps automatic retry affordable. `clear_pipeline_artifacts` ([`script_artifact_store.py:53`](../../src/thesisound/services/script_artifact_store.py#L53)) wipes everything and is the wrong tool here; a stage-scoped counterpart is needed.
 
 This is also the fix for §1.1 in the manual path: `retry()` should use the same scoped invalidation instead of relying on the operator to delete files by hand.
 
@@ -90,7 +90,7 @@ This is also the fix for §1.1 in the manual path: `retry()` should use the same
 
 ### D6 — Apply to the other run services
 
-The identical pattern exists in [`corpus_building.py:238`](../../src/thesisound/services/corpus_building.py:238), [`episode_planning_run.py:203`](../../src/thesisound/services/episode_planning_run.py:203) and [`audio_run.py:156`](../../src/thesisound/services/audio_run.py:156). Ship `script_run` first — every failure observed on 2026-08-12 was in it — then lift the shared parts.
+The identical pattern exists in [`corpus_building.py:238`](../../src/thesisound/services/corpus_building.py#L238), [`episode_planning_run.py:210`](../../src/thesisound/services/episode_planning_run.py#L210) and [`audio_run.py:161`](../../src/thesisound/services/audio_run.py#L161). Ship `script_run` first — every failure observed on 2026-08-12 was in it — then lift the shared parts.
 
 ## 3. Non-goals
 

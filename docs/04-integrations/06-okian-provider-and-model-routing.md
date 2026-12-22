@@ -109,7 +109,7 @@ If the configured base URL already ends in `/chat/completions`, it is used uncha
 
 - bearer authentication;
 - system and user messages;
-- `temperature = 0`;
+- `temperature` from the prompt contract, or `0` when the contract pins none, and `seed` when pinned;
 - strict JSON Schema response format;
 - the selected model ID;
 - explicit timeout.

@@ -18,14 +18,15 @@ prompts/research_brief/1.0.0/
 prompts/document_map/1.0.0/ … 1.1.0/          (فعال: 1.1.0)
 prompts/document_map_merge/1.0.0/          (تاریخی؛ هنگام render خطا می‌دهد)
 prompts/document_map_merge/1.1.0/
-prompts/evidence_extraction/1.0.0/ … 2.0.0/ (فعال: 2.0.0)
-prompts/evidence_extraction_batch/1.0.0/ … 2.0.0/ (فعال: 2.0.0)
+prompts/evidence_extraction/1.0.0/ … 2.1.0/ (فعال: 2.1.0)
+prompts/evidence_extraction_batch/1.0.0/ … 2.1.0/ (فعال: 2.1.0)
 prompts/claim_reconciliation/1.0.0/ … 1.1.0/ (فعال: 1.1.0)
 prompts/claim_reconciliation_merge/1.0.0/ … 1.1.0/ (فعال: 1.1.0)
 prompts/coverage_audit/1.0.0/
 prompts/episode_plan/1.0.0/ … 1.3.0/       (فعال: 1.3.0)
 prompts/glossary/1.0.0/ … 1.1.0/           (فعال: 1.1.0)
-prompts/persian_script_segment/1.0.0/ … 1.3.0/ (فعال: 1.3.0)
+prompts/persian_script_segment/1.0.0/ … 1.4.0/ (فعال: 1.4.0)
+prompts/persian_lesson_prose/1.0.0/
 prompts/script_verifier/1.0.0/ … 1.2.0/ (فعال: 1.2.0)
 prompts/script_reviser/1.0.0/ … 1.1.0/ (فعال: 1.1.0)
 prompts/web_source_capture/1.0.0/
@@ -205,4 +206,4 @@ Persian Script:
 
 ## Planned versions (سند ۱۰، ضمیمهٔ A)
 
-نسخهٔ باقی‌مانده در برنامه: prompt جدید `persian_lesson_prose/1.0.0` (P4). در P2 منتشر شدند: `evidence_extraction/2.0.0`، `evidence_extraction_batch/2.0.0`، `claim_reconciliation/1.1.0`، `claim_reconciliation_merge/1.1.0`، `episode_plan/1.3.0`، `glossary/1.1.0`، `document_map/1.1.0`. در P0.5: `persian_script_segment/1.3.0`، `script_verifier/1.2.0`، `script_reviser/1.1.0`. در P1: `concept_cells/1.0.0`، `concept_cells_consolidate/1.0.0`، `concept_edges/1.0.0`.
+همهٔ نسخه‌های برنامه منتشر شده‌اند. در P4: `persian_lesson_prose/1.0.0`. در P2 منتشر شدند: `evidence_extraction/2.0.0`، `evidence_extraction_batch/2.0.0`، `claim_reconciliation/1.1.0`، `claim_reconciliation_merge/1.1.0`، `episode_plan/1.3.0`، `glossary/1.1.0`، `document_map/1.1.0`. در P0.5: `persian_script_segment/1.3.0`، `script_verifier/1.2.0`، `script_reviser/1.1.0`. در P1: `concept_cells/1.0.0`، `concept_cells_consolidate/1.0.0`، `concept_edges/1.0.0`.

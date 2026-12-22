@@ -32,7 +32,7 @@ versioned prompt contract
 - تبدیل خطاهای provider به exceptionهای داخلی؛
 - تشخیص safety block.
 
-این adapter `temperature`، `top_p` و `top_k` ارسال نمی‌کند. این پارامترها در مدل‌های فعلی Gemini 3.5/3.6 deprecated هستند.
+این adapter `temperature` و `seed` را فقط وقتی می‌فرستد که قرارداد prompt آن‌ها را تعیین کرده باشد؛ وگرنه پیش‌فرض مدل می‌ماند. `top_p` و `top_k` هرگز ارسال نمی‌شوند.
 
 ### `ModelRunner`
 
@@ -184,7 +184,7 @@ Unit testها provider واقعی را صدا نمی‌زنند. Fake provider �
 برای اجرای کد:
 
 ```bash
-uv sync --extra dev --extra gemini
+uv sync --extra dev --extra web-ui --extra gemini
 uv run ruff check .
-uv run pytest
+uv run python -m pytest
 ```

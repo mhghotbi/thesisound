@@ -32,7 +32,7 @@ Speaker B is a question-asking device: ten of its eleven turns carry no claim an
 
 ### 1.1 What R10 already built
 
-[`persian_script_writer.py:18`](../../src/thesisound/services/persian_script_writer.py:18) defines `SpeakerBalancePolicy` with three floors, calibrated so that all four segments of the 2026-08-09 script fail at least one:
+[`persian_script_writer.py:18`](../../src/thesisound/services/persian_script_writer.py#L18) defines `SpeakerBalancePolicy` with three floors, calibrated so that all four segments of the 2026-08-09 script fail at least one:
 
 | Rule | Threshold |
 |---|---|
@@ -40,7 +40,7 @@ Speaker B is a question-asking device: ten of its eleven turns carry no claim an
 | F2 speaker B substantive | ≥ 1 non-editorial B turn when the segment has ≥ 2 claims |
 | F3 turns per claim | ≤ 2 |
 
-These are enforced **during writing**, with a retry: a violation raises `DeterministicValidationError` while attempts remain. On the final attempt the writer degrades — [`persian_script_writer.py:168`](../../src/thesisound/services/persian_script_writer.py:168), "a stylistic floor must never abort a script build. Record it instead" — and the violations become `severity="low"` issues.
+These are enforced **during writing**, with a retry: a violation raises `DeterministicValidationError` while attempts remain. On the final attempt the writer degrades — [`persian_script_writer.py:172`](../../src/thesisound/services/persian_script_writer.py#L172), "a stylistic floor must never abort a script build. Record it instead" — and the violations become `severity="low"` issues.
 
 `ScriptCheckReport` also already carries `editorial_word_ratio`, `speaker_a_word_count`, `speaker_b_word_count`, `speaker_b_substantive_turn_count`, and `claims_per_segment_minute`. **They are computed and stored, and no check compares any of them to anything.**
 
@@ -48,7 +48,7 @@ So the spec below is mostly not new measurement. It is making measurement that e
 
 ### 1.2 Why the gate stays silent
 
-`verdict` is `reject` on `blocking` and `revise` on `high`/`medium` ([`script_checks.py:243`](../../src/thesisound/services/script_checks.py:243)). `low` never binds. Four checks are relevant and all four miss:
+`verdict` is `reject` on `blocking` and `revise` on `high`/`medium` ([`script_checks.py:456`](../../src/thesisound/services/script_checks.py#L456)). `low` never binds. Four checks are relevant and all four miss:
 
 | Check | Severity | Why it does not fire |
 |---|---|---|
@@ -85,7 +85,7 @@ Per-segment floors do not bound the script. A script whose segments each land ju
 
 Thresholds are calibrated to fail the 2026-08-09 script, matching the R10 method: 31.4% editorial, 2.13× skew, 1 of 11 substantive B turns. All three fire.
 
-Add `editorial_ratio`, `speaker_skew` and `speaker_b_substantive` to the `issue_type` literal in [`script.py:71`](../../src/thesisound/script.py:71).
+Add `editorial_ratio`, `speaker_skew` and `speaker_b_substantive` to the `issue_type` literal in [`script.py:98`](../../src/thesisound/script.py#L98).
 
 ### C3 — Widen `restatement`
 
@@ -114,7 +114,7 @@ Keep the exact-duplicate case as `blocking` — an exact repeat is a pipeline fa
 
 ### C5 — Dropped-content check
 
-The pipeline already extracts every point that must survive into the episode, and already cross-references it: `MustNotBeLostReview` in [`episode.py:213`](../../src/thesisound/episode.py:213), with `unused_count` and per-item `reflected_in_claims` / `used_in_plan`.
+The pipeline already extracts every point that must survive into the episode, and already cross-references it: `MustNotBeLostReview` in [`episode.py:234`](../../src/thesisound/episode.py#L234), with `unused_count` and per-item `reflected_in_claims` / `used_in_plan`.
 
 That model is documented as "Non-blocking by construction — this is a human-review surface, not a gate." **That decision is correct for the plan stage and this spec does not reverse it.** What is missing is the script stage: a point can survive into the plan and still never reach a turn.
 

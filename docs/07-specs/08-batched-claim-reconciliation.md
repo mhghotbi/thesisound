@@ -1,6 +1,6 @@
 # 08 — Batched Claim Reconciliation
 
-Date: 2026-08-12 · Status: implemented · Effort: M · Source: user-reported timeout on `claim_reconciliation` during a multi-source run, 2026-08-12 — a follow-up gap in the MVP readiness audit's Action 4, which is already shipped ([`source_analysis_service.py:547`](../../src/thesisound/services/source_analysis_service.py:547): skip the model call when `len(project.sources) == 1`)
+Date: 2026-08-12 · Status: implemented · Effort: M · Source: user-reported timeout on `claim_reconciliation` during a multi-source run, 2026-08-12 — a follow-up gap in the MVP readiness audit's Action 4, which is already shipped ([`source_analysis_service.py:654`](../../src/thesisound/services/source_analysis_service.py#L654): skip the model call when `len(project.sources) == 1`)
 
 Bound `claim_reconciliation`'s per-call prompt size by partitioning one source's evidence into batches and adding a small claim-level merge pass, mirroring the partition/merge shape `DocumentMapperService` already uses for the identical class of problem.
 
@@ -12,7 +12,7 @@ This is a new gap, not a re-litigation of anything already decided. It does not 
 
 ## 2. What is actually growing
 
-`ClaimReconcilerService.reconcile` is called **once per source**, not once per project. The caller, [`source_analysis_service.py:515`](../../src/thesisound/services/source_analysis_service.py:515) `build_claims(project_id, source_id, ...)`, loads only that source's extractions ([`:535-540`](../../src/thesisound/services/source_analysis_service.py:535)) and passes them to [`:541-548`](../../src/thesisound/services/source_analysis_service.py:541):
+`ClaimReconcilerService.reconcile` is called **once per source**, not once per project. The caller, [`source_analysis_service.py:660`](../../src/thesisound/services/source_analysis_service.py#L660) `build_claims(project_id, source_id, ...)`, loads only that source's extractions ([`:680`](../../src/thesisound/services/source_analysis_service.py#L680)) and passes them to [`:686`](../../src/thesisound/services/source_analysis_service.py#L686):
 
 ```python
 ledger, run = self.claim_reconciler.reconcile(
@@ -27,7 +27,7 @@ ledger, run = self.claim_reconciler.reconcile(
 
 `skip_model` is keyed on the **project's** source count, not this source's evidence volume. So the moment a project has a second source — even a two-page abstract alongside a full book — every source in that project, including the book, loses the free pass and pays full, uncapped cost for whatever evidence it has.
 
-Inside [`claim_reconciler.py:106`](../../src/thesisound/services/claim_reconciler.py:106), the whole evidence list for that one source goes into a single call with no batching:
+Inside [`claim_reconciler.py:211`](../../src/thesisound/services/claim_reconciler.py#L211), the whole evidence list for that one source goes into a single call with no batching:
 
 ```python
 variables = {
@@ -36,15 +36,15 @@ variables = {
 }
 ```
 
-`EvidenceItem` ([`domain.py:286`](../../src/thesisound/domain.py:286)) carries `claim`, `supporting_excerpt`, and a `locator` per item — the prompt in [`prompts/claim_reconciliation/1.0.0/user.md`](../../prompts/claim_reconciliation/1.0.0/user.md) is essentially this JSON array plus four lines of instruction. There is no `evidence_extraction_batch_size`-style cap the way there is for evidence extraction ([`config.py:106`](../../src/thesisound/config.py:106)); the array grows one-to-one with the source's claim-bearing evidence, unbounded.
+`EvidenceItem` ([`domain.py:343`](../../src/thesisound/domain.py#L343)) carries `claim`, `supporting_excerpt`, and a `locator` per item — the prompt in [`prompts/claim_reconciliation/1.0.0/user.md`](../../prompts/claim_reconciliation/1.0.0/user.md) is essentially this JSON array plus four lines of instruction. There is no `evidence_extraction_batch_size`-style cap the way there is for evidence extraction ([`config.py:141`](../../src/thesisound/config.py#L141)); the array grows one-to-one with the source's claim-bearing evidence, unbounded.
 
-**The only real measurement we have** is the single historical run the audit captured, from before `skip_model` existed: one source, 23,140 input tokens, 5,303 output tokens, 115s ([audit §6](../thesisound-mvp-readiness-audit-fa.html)). That run *succeeded*, comfortably under the 180s default ([`config.py:76`](../../src/thesisound/config.py:76) `model_timeout_seconds`). No multi-source run is captured anywhere in `workspaces/` — the audit says so explicitly, and a search for one while writing this spec found nothing either. So the reported timeout has no logged reference point; §3.5 below is sized by reasoning from the one number we do have, not by calibration, and should be checked against a real large-source fixture once one exists.
+**The only real measurement we have** is the single historical run the audit captured, from before `skip_model` existed: one source, 23,140 input tokens, 5,303 output tokens, 115s ([audit §6](../thesisound-mvp-readiness-audit-fa.html)). That run *succeeded*, comfortably under the 180s default ([`config.py:85`](../../src/thesisound/config.py#L85) `model_timeout_seconds`). No multi-source run is captured anywhere in `workspaces/` — the audit says so explicitly, and a search for one while writing this spec found nothing either. So the reported timeout has no logged reference point; §3.5 below is sized by reasoning from the one number we do have, not by calibration, and should be checked against a real large-source fixture once one exists.
 
-One more thing this reading settles: because `reconcile` runs per source, it only dedupes claims *within* one source's evidence. `agreeing_source_ids` on a `ClaimRecord` is derived from `EvidenceItem.source_id` ([`claim_reconciler.py:193-196`](../../src/thesisound/services/claim_reconciler.py:193)), but every item passed into one call already shares the same `source_id` — cross-source agreement/disagreement is evidently built elsewhere (`DisagreementGraphBuilder`), not by this service. This spec does not touch that; see §4.
+One more thing this reading settles: because `reconcile` runs per source, it only dedupes claims *within* one source's evidence. `agreeing_source_ids` on a `ClaimRecord` is derived from `EvidenceItem.source_id` ([`claim_reconciler.py:498`](../../src/thesisound/services/claim_reconciler.py#L498)), but every item passed into one call already shares the same `source_id` — cross-source agreement/disagreement is evidently built elsewhere (`DisagreementGraphBuilder`), not by this service. This spec does not touch that; see §4.
 
 ## 3. Design
 
-Mirror [`DocumentMapperService`](../../src/thesisound/services/document_mapper.py) ([`:37-71`](../../src/thesisound/services/document_mapper.py:37)), which already solves this exact shape of problem: partition on a character budget, map each partition independently, reduce with a separate, much smaller merge call, and skip the merge entirely when there was only ever one partition.
+Mirror [`DocumentMapperService`](../../src/thesisound/services/document_mapper.py) ([`:40`](../../src/thesisound/services/document_mapper.py#L40)), which already solves this exact shape of problem: partition on a character budget, map each partition independently, reduce with a separate, much smaller merge call, and skip the merge entirely when there was only ever one partition.
 
 ### 3.1 Partition evidence, not just count it
 
@@ -55,17 +55,17 @@ def _partition_evidence(
 ) -> list[list[EvidenceItem]]
 ```
 
-Same shape as [`_partition_blocks`](../../src/thesisound/services/document_mapper.py:360): sum each item's serialized size (`len(item.model_dump_json())`, matching what actually goes in the prompt), greedily pack items in their existing order into batches under the budget, and return `[evidence]` unchanged — one batch — when the total already fits. Evidence order is whatever `extractions` already provides (block order within the source); there is no heading structure to preserve the way there is for document blocks, so no smarter grouping is proposed.
+Same shape as [`_partition_blocks`](../../src/thesisound/services/document_mapper.py#L427): sum each item's serialized size (`len(item.model_dump_json())`, matching what actually goes in the prompt), greedily pack items in their existing order into batches under the budget, and return `[evidence]` unchanged — one batch — when the total already fits. Evidence order is whatever `extractions` already provides (block order within the source); there is no heading structure to preserve the way there is for document blocks, so no smarter grouping is proposed.
 
 Immediately after partitioning, assert `{item.evidence_id for batch in batches for item in batch} == {item.evidence_id for item in evidence}` — the same deterministic flattened-ID check `_partition_blocks` already does — so a partitioning bug fails loudly before any model call, not as a mysterious missing claim later.
 
 ### 3.2 Batches reuse the existing call, unchanged
 
-Each batch runs through the *existing* `claim_reconciliation` prompt and the *existing* `_validate_draft` ([`claim_reconciler.py:138`](../../src/thesisound/services/claim_reconciler.py:138)) — only the evidence-ID universe passed to the validator narrows to the batch. No new prompt, no new schema, no behavior change for this half. When `_partition_evidence` returns exactly one batch — the common case today — reconciliation runs exactly as it does now: one call, one validated draft, one materialized ledger, no merge step. This is what makes §5.1 a real non-regression guarantee rather than an aspiration.
+Each batch runs through the *existing* `claim_reconciliation` prompt and the *existing* `_validate_draft` ([`claim_reconciler.py:331`](../../src/thesisound/services/claim_reconciler.py#L331)) — only the evidence-ID universe passed to the validator narrows to the batch. No new prompt, no new schema, no behavior change for this half. When `_partition_evidence` returns exactly one batch — the common case today — reconciliation runs exactly as it does now: one call, one validated draft, one materialized ledger, no merge step. This is what makes §5.1 a real non-regression guarantee rather than an aspiration.
 
 ### 3.3 A narrow merge pass, only when there is more than one batch
 
-When there are ≥ 2 batches, materialize each one into `ClaimRecord`s first (reusing `_materialize_ledger` per batch, unchanged), *then* merge at the claim level — not the evidence level. The merge model never sees excerpts; it sees already-reconciled claims, which is why this payload stays small the same way `document_map_merge`'s section-metadata payload does ([`document_mapper.py:61-65`](../../src/thesisound/services/document_mapper.py:61), the "two separate budgets on purpose" comment — merge payload size tracks batch *count*, not evidence *volume*).
+When there are ≥ 2 batches, materialize each one into `ClaimRecord`s first (reusing `_materialize_ledger` per batch, unchanged), *then* merge at the claim level — not the evidence level. The merge model never sees excerpts; it sees already-reconciled claims, which is why this payload stays small the same way `document_map_merge`'s section-metadata payload does ([`document_mapper.py:64`](../../src/thesisound/services/document_mapper.py#L64), the "two separate budgets on purpose" comment — merge payload size tracks batch *count*, not evidence *volume*).
 
 New prompt contract `claim_reconciliation_merge`, new output schema:
 
@@ -85,12 +85,12 @@ Deterministic materialization of the merge (no model involvement):
 - every `claim_id` in every group must exist among the batches' materialized claims — unknown ID raises `DeterministicValidationError`, same pattern as `_validate_draft`'s unknown-evidence-ID check;
 - a `claim_id` may appear in at most one group;
 - for each group, union `evidence_ids` and `agreeing_source_ids` (dedup, sort), and take `claim` text, `claim_type`, and `support_status` from whichever member appears first in batch order — first-seen-wins, the same tie-break rule this file already uses for `_dedupe_definitions`, `_dedupe_distinctions`, and `_dedupe_points`;
-- recompute the merged claim's `claim_id` via the existing `_claim_id()` ([`claim_reconciler.py:270`](../../src/thesisound/services/claim_reconciler.py:270)) over the unioned evidence IDs — no signature change needed, since every item in one `reconcile()` call already shares one `source_id`;
+- recompute the merged claim's `claim_id` via the existing `_claim_id()` ([`claim_reconciler.py:569`](../../src/thesisound/services/claim_reconciler.py#L569)) over the unioned evidence IDs — no signature change needed, since every item in one `reconcile()` call already shares one `source_id`;
 - every batch's `unresolved_evidence_ids` and `warnings` concatenate into the final ledger unchanged.
 
 ### 3.4 Concurrency
 
-Run batch calls for one source concurrently, mirroring `_fan_out_partitions` ([`document_mapper.py:256`](../../src/thesisound/services/document_mapper.py:256)). New setting `claim_reconciliation_workers: int = Field(default=4, ge=1, le=16)`, following the exact precedent of `document_map_workers` ([`config.py:103`](../../src/thesisound/config.py:103)) and `evidence_extraction_workers`. This does not shrink any individual call — it shrinks wall-clock for a source that needs several batches, which is the same reason those two settings exist.
+Run batch calls for one source concurrently, mirroring `_fan_out_partitions` ([`document_mapper.py:263`](../../src/thesisound/services/document_mapper.py#L263)). New setting `claim_reconciliation_workers: int = Field(default=4, ge=1, le=16)`, following the exact precedent of `document_map_workers` ([`config.py:116`](../../src/thesisound/config.py#L116)) and `evidence_extraction_workers`. This does not shrink any individual call — it shrinks wall-clock for a source that needs several batches, which is the same reason those two settings exist.
 
 ### 3.5 Batch size default
 

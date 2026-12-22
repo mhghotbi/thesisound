@@ -14,13 +14,13 @@ This spec puts them on one budget, then spends that budget.
 
 | # | Where | What the user supplies | Spec 11 D1 reason | Verdict |
 |---|---|---|---|---|
-| 1 | [`corpus/confirm`](../../src/thesisound/web/source_routes.py:737) | which sources are in | 2 (changeable input) + 3 (consent — the largest single spend) | **keep** |
-| 2 | [`episode/prepare`](../../src/thesisound/web/episode_routes.py:195) | **nothing** | **none** | **remove** |
-| 3 | [`script/approve`](../../src/thesisound/web/script_routes.py:99) | plan approval; duration and priority renegotiation | 1 (asymmetry) + 3 (consent) | **keep** |
-| 4 | [`audio/generate`](../../src/thesisound/web/audio_routes.py:90) | 7 form fields, 5 of which already have defaults | 3 (consent) + 1 (voice) | **keep, one click** |
-| 5 | [`script/review`](../../src/thesisound/web/script_routes.py:143) — conditional | accept, or send back with a reason | 4 (integrity) | **keep the choice, drop the screen** |
-| 6 | [`script_grounding_remediation.py:65`](../../src/thesisound/services/script_grounding_remediation.py:65) | **nothing** | claims 4 — **does not hold** | **defect** |
-| 7 | [`script_grounding_remediation.py:111`](../../src/thesisound/services/script_grounding_remediation.py:111) | **nothing** | claims 4 — **does not hold** | **defect** |
+| 1 | [`corpus/confirm`](../../src/thesisound/web/source_routes.py#L774) | which sources are in | 2 (changeable input) + 3 (consent — the largest single spend) | **keep** |
+| 2 | [`episode/prepare`](../../src/thesisound/web/episode_routes.py#L207) | **nothing** | **none** | **remove** |
+| 3 | [`script/approve`](../../src/thesisound/web/script_routes.py#L99) | plan approval; duration and priority renegotiation | 1 (asymmetry) + 3 (consent) | **keep** |
+| 4 | [`audio/generate`](../../src/thesisound/web/audio_routes.py#L99) | 7 form fields, 5 of which already have defaults | 3 (consent) + 1 (voice) | **keep, one click** |
+| 5 | [`script/review`](../../src/thesisound/web/script_routes.py#L143) — conditional | accept, or send back with a reason | 4 (integrity) | **keep the choice, drop the screen** |
+| 6 | [`script_grounding_remediation.py:82`](../../src/thesisound/services/script_grounding_remediation.py#L82) | **nothing** | claims 4 — **does not hold** | **defect** |
+| 7 | [`script_grounding_remediation.py:146`](../../src/thesisound/services/script_grounding_remediation.py#L146) | **nothing** | claims 4 — **does not hold** | **defect** |
 
 Two corrections to the audits, both in the same direction:
 
@@ -39,7 +39,7 @@ Both are, in the exact words the user used about the earlier failures, defects t
 
 ### 1.3 `episode/prepare` is a button with nothing behind it
 
-Verbatim, the screen that precedes it ([`episode.html:22`](../../src/thesisound/web/templates/projects/episode.html:22)):
+Verbatim, the screen that precedes it ([`episode.html:27`](../../src/thesisound/web/templates/projects/episode.html#L27)):
 
 > منابع آماده‌اند؛ حالا سقف واقعی گفتار را محاسبه می‌کنیم
 
@@ -47,7 +47,7 @@ One heading, one sentence, one button, no input. The user confirmed the corpus o
 
 ### 1.4 The registry does not know the real shape
 
-[`GATE_REGISTRY`](../../src/thesisound/services/gates.py:21) has twelve entries, five of them `actor="human"`. It has no entry for starting audio, which is a human stop. And `source-selection-confirmed` points at [`source_routes.py:610`](../../src/thesisound/web/source_routes.py:610), which is inside the source-*deletion* handler; the gate it names is enforced 127 lines later. A registry that neither counts the stops nor locates them cannot be the thing that holds a budget — until it is fixed, which is D1's job.
+[`GATE_REGISTRY`](../../src/thesisound/services/gates.py#L23) has twelve entries, five of them `actor="human"`. It has no entry for starting audio, which is a human stop. And `source-selection-confirmed` points at [`source_routes.py:611`](../../src/thesisound/web/source_routes.py#L611), which is inside the source-*deletion* handler; the gate it names is enforced 127 lines later. A registry that neither counts the stops nor locates them cannot be the thing that holds a budget — until it is fixed, which is D1's job.
 
 ## 2. Design
 
@@ -78,24 +78,24 @@ Safe because nothing crosses the removed click: consent was already given to a l
 
 The insufficient-coverage branch is untouched. It stops under reason 2 with the one message both audits singled out as correctly written, and it keeps `episode/duration` and `episode/reopen-inputs`.
 
-**Accepted trade:** today a user could, in principle, change the target duration on the pre-plan screen. In practice that screen offers no such control — the duration form appears only in the blocked and planned branches — so nothing is lost, and [`episode/duration`](../../src/thesisound/web/episode_routes.py:249) remains available at the plan stop with its existing cost hint.
+**Accepted trade:** today a user could, in principle, change the target duration on the pre-plan screen. In practice that screen offers no such control — the duration form appears only in the blocked and planned branches — so nothing is lost, and [`episode/duration`](../../src/thesisound/web/episode_routes.py#L261) remains available at the plan stop with its existing cost hint.
 
 ### D3 — Grounding degrades; it does not stop
 
 | Situation | Today | Under this spec |
 |---|---|---|
 | Turn's evidence misses its claims' evidence, but the claims *have* evidence | repair, `grounding_repaired` | unchanged |
-| Turn cites a claim with **no** evidence | **raise** ([:65](../../src/thesisound/services/script_grounding_remediation.py:65)) | excise the turn, `turn_excised`, record an `ungrounded_claim` fault |
+| Turn cites a claim with **no** evidence | **raise** ([:82](../../src/thesisound/services/script_grounding_remediation.py#L82)) | excise the turn, `turn_excised`, record an `ungrounded_claim` fault |
 | Turn cites no known claim at all | excise | unchanged |
-| Excision empties a segment | **raise** ([:111](../../src/thesisound/services/script_grounding_remediation.py:111)) | excise the whole segment, including its editorial turns, one note |
-| Excision drops the script under its duration band | **raise** ([:111](../../src/thesisound/services/script_grounding_remediation.py:111)) | keep it, one `duration_shortfall` note, let the ceiling decide |
+| Excision empties a segment | **raise** ([:146](../../src/thesisound/services/script_grounding_remediation.py#L146)) | excise the whole segment, including its editorial turns, one note |
+| Excision drops the script under its duration band | **raise** ([:146](../../src/thesisound/services/script_grounding_remediation.py#L146)) | keep it, one `duration_shortfall` note, let the ceiling decide |
 | Excision would empty the script | raise | **raise — the only survivor** |
 
 The last row is a genuine reason 4 and the only one: there is no artifact left, so there is nothing to degrade and nothing to disclose. It is also close to unreachable unless the ledger upstream is broken, which is precisely when stopping is right.
 
 Removing an editorial turn along with its segment is deliberate. Editorial turns are framing for substance that is no longer there; leaving them produces a segment that introduces a point it never makes.
 
-Cumulative degradation stays bounded — by [`exceeds_degradation_ceiling`](../../src/thesisound/services/quality_notes.py:70) alone. Today a floor kills the build and a ceiling routes it to review, two mechanisms for one concern with the harsher one firing first. After this spec there is one threshold in one place, and its consequence is `review_required`, never `rejected`.
+Cumulative degradation stays bounded — by [`exceeds_degradation_ceiling`](../../src/thesisound/services/quality_notes.py#L74) alone. Today a floor kills the build and a ceiling routes it to review, two mechanisms for one concern with the harsher one firing first. After this spec there is one threshold in one place, and its consequence is `review_required`, never `rejected`.
 
 **Case B is an upstream fault, not a script fault.** A claim reaching the writer with no evidence means the failure happened in extraction or reconciliation. Excising is the correct listener-facing remedy and the wrong place to fix it. D6 is what stops that from becoming permanent.
 
@@ -111,7 +111,7 @@ This is the spec's central exchange, so state it plainly: **a stop is being trad
 
 ### D5 — Audio starts in one click
 
-`voice_a` and `voice_b` gain defaults in [`audio_direction.py:26`](../../src/thesisound/services/audio_direction.py:26); the route accepts a bare submit; the seven-field direction form becomes an optional disclosure the user opens if they want it. Preferences already persist, so a returning user's choices are still theirs.
+`voice_a` and `voice_b` gain defaults in [`audio_direction.py:28`](../../src/thesisound/services/audio_direction.py#L28); the route accepts a bare submit; the seven-field direction form becomes an optional disclosure the user opens if they want it. Preferences already persist, so a returning user's choices are still theirs.
 
 ### D6 — Count what was absorbed, with the thresholds set first
 

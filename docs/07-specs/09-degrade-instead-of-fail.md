@@ -32,11 +32,11 @@ These are not missing capabilities. Each fallback below was already implemented 
 
 | Existing mechanism | Location | Why it did not fire |
 |---|---|---|
-| `is_better()` / `comparison_key()` | [`script_quality.py:8`](../../src/thesisound/services/script_quality.py:8) | A `raise` above it returned first (failure 5) |
-| `_materialize_revision` falls back to the original turn | [`script_reviser.py:138`](../../src/thesisound/services/script_reviser.py:138) | Validator raised before merge (failures 4, 6) |
-| `deliberately_omitted_claims` | [`episode.py:99`](../../src/thesisound/episode.py:99) | Validator demanded the model populate it (failure 3) |
+| `is_better()` / `comparison_key()` | [`script_quality.py:8`](../../src/thesisound/services/script_quality.py#L8) | A `raise` above it returned first (failure 5) |
+| `_materialize_revision` falls back to the original turn | [`script_reviser.py:167`](../../src/thesisound/services/script_reviser.py#L167) | Validator raised before merge (failures 4, 6) |
+| `deliberately_omitted_claims` | [`episode.py:107`](../../src/thesisound/episode.py#L107) | Validator demanded the model populate it (failure 3) |
 | `_salvage_draft_inplace` | [`evidence_extractor.py`](../../src/thesisound/services/evidence_extractor.py) | Only on the final attempt, and the retry budget was consumed early |
-| `StageRetryPolicy` contract repairs | [`model_retry.py:53`](../../src/thesisound/services/model_retry.py:53) | `error_fingerprint` collided on a constant message, ending repairs a turn early |
+| `StageRetryPolicy` contract repairs | [`model_retry.py:58`](../../src/thesisound/services/model_retry.py#L58) | `error_fingerprint` collided on a constant message, ending repairs a turn early |
 
 The defect is not capability. It is that **`raise` is the default and recovery is the exception**, when the evidence says it should be the other way round.
 
@@ -80,7 +80,7 @@ Rung 3 is the exception, not the default. Reaching for it requires stating why r
 
 #### Worked example — `missing_grounding`
 
-[`script_checks.py:179`](../../src/thesisound/services/script_checks.py:179) fires when a substantive turn's `evidence_ids` do not intersect the evidence of the claims it cites. `expected_evidence` is built from `claim.evidence_ids`, so **the grounding exists in the ledger** — the model mislabelled the link, it did not assert something unsupported. That is rung 1: set the turn's evidence to the recorded provenance of the claims it actually cites. The same repair clears `evidence_unlinked_to_claim` ([`script_checks.py:192`](../../src/thesisound/services/script_checks.py:192)), which is the mirror image of the same defect.
+[`script_checks.py:222`](../../src/thesisound/services/script_checks.py#L222) fires when a substantive turn's `evidence_ids` do not intersect the evidence of the claims it cites. `expected_evidence` is built from `claim.evidence_ids`, so **the grounding exists in the ledger** — the model mislabelled the link, it did not assert something unsupported. That is rung 1: set the turn's evidence to the recorded provenance of the claims it actually cites. The same repair clears `evidence_unlinked_to_claim` ([`script_checks.py:235`](../../src/thesisound/services/script_checks.py#L235)), which is the mirror image of the same defect.
 
 Only when a cited claim carries **no** evidence at all is there a real grounding absence — and that is an upstream data fault, not a script fault.
 
@@ -90,12 +90,12 @@ After the ladder, these remain fatal:
 
 | Check | Location | Why no lower rung applies |
 |---|---|---|
-| Coverage insufficient for duration | [`episode_planner.py:52`](../../src/thesisound/services/episode_planner.py:52) | Needs the user to narrow scope or add sources |
-| Deterministic budget insufficient | [`episode_planner.py:55`](../../src/thesisound/services/episode_planner.py:55) | Same |
-| `prompt_leakage` | [`script_checks.py:240`](../../src/thesisound/services/script_checks.py:240) | Not derivable; excision unsafe when leakage is pervasive |
-| Unknown claim IDs across the whole draft | [`episode_planner.py:139`](../../src/thesisound/services/episode_planner.py:139) | Nothing to repair against; no grounded artifact remains |
-| Plan approval mismatch | [`script_run.py:223`](../../src/thesisound/services/script_run.py:223) | Consent gate |
-| Missing must-include claims | [`episode_planner.py:179`](../../src/thesisound/services/episode_planner.py:179) | Silently dropping them defeats prioritisation |
+| Coverage insufficient for duration | [`episode_planner.py:71`](../../src/thesisound/services/episode_planner.py#L71) | Needs the user to narrow scope or add sources |
+| Deterministic budget insufficient | [`episode_planner.py:81`](../../src/thesisound/services/episode_planner.py#L81) | Same |
+| `prompt_leakage` | [`script_checks.py:287`](../../src/thesisound/services/script_checks.py#L287) | Not derivable; excision unsafe when leakage is pervasive |
+| Unknown claim IDs across the whole draft | [`episode_planner.py:200`](../../src/thesisound/services/episode_planner.py#L200) | Nothing to repair against; no grounded artifact remains |
+| Plan approval mismatch | [`script_run.py:271`](../../src/thesisound/services/script_run.py#L271) | Consent gate |
+| Missing must-include claims | [`episode_planner.py:246`](../../src/thesisound/services/episode_planner.py#L246) | Silently dropping them defeats prioritisation |
 
 Excision has a floor: if repeated excision would leave a segment with no substantive turn, or the script under its duration band, that is rung 3. The degradation ceiling in spec 11 D4 is what prevents excision from quietly hollowing out an episode.
 
@@ -107,7 +107,7 @@ Every `DeterministicValidationError` gains a required stance in its immediate co
 
 ### D5 — Fix `error_fingerprint` collisions
 
-[`model_retry.py:89`](../../src/thesisound/services/model_retry.py:89) fingerprints on the stringified message. Constant messages collide, so `identical_repair` ends the repair budget one attempt early even when each attempt failed differently. Any validator message that can recur for different inputs must include the offending value. `ExcerptNotFoundError` is already fixed this way; the rest of the constant-message raises need the same treatment.
+[`model_retry.py:108`](../../src/thesisound/services/model_retry.py#L108) fingerprints on the stringified message. Constant messages collide, so `identical_repair` ends the repair budget one attempt early even when each attempt failed differently. Any validator message that can recur for different inputs must include the offending value. `ExcerptNotFoundError` is already fixed this way; the rest of the constant-message raises need the same treatment.
 
 ## 3. Non-goals
 

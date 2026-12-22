@@ -78,7 +78,7 @@
 - install difficulty؛
 - privacy/cost.
 
-نتیجه benchmark باید در `docs/benchmarks/document-parsers.md` ثبت شود. قبل از benchmark، هیچ ادعای «بهترین parser» نهایی نیست.
+نتیجه benchmark در [`benchmarks/parser/`](../../benchmarks/parser/README.md) ثبت می‌شود. قبل از benchmark، هیچ ادعای «بهترین parser» نهایی نیست.
 
 ## ۴. Normalized document format
 

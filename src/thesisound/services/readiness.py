@@ -176,6 +176,7 @@ def project_readiness(*, project_id: UUID, workspace_root: Path) -> list[GateRes
                 recommendation=coverage.recommendation,
                 max_supported_minutes=coverage.max_supported_minutes,
                 target_duration_minutes=project.brief.target_duration_minutes,
+                lesson_intent=project.lesson_intent,
             )
             set_result(
                 "coverage-duration",

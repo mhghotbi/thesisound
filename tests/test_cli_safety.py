@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 from typer.testing import CliRunner
 
 from thesisound.cli_safety import COMMAND_SAFETY, registered_command_names
@@ -30,3 +35,22 @@ def test_help_renders_safety_badge() -> None:
 
     assert result.exit_code == 0
     assert "⟦readonly⟧" in result.output
+
+
+def test_entry_point_prints_non_latin_text_when_output_is_redirected() -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from thesisound.cli_with_audio import main; main()",
+            "eval",
+            "--dry-run",
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
+        capture_output=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr.decode("utf-8", "replace")
+    assert "→" in result.stdout.decode("utf-8")
